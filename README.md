@@ -18,7 +18,7 @@ A small web app for a *Last War: Survival* alliance. Every week it assigns **28 
 
 | Game | How it works |
 |---|---|
-| **Quiz Rush** | 7 questions, one per day of the week. The first 4 players with the right answer win that day's seats. If fewer than 4 get it right, a new question is asked for the same day (up to 8 per day, then the remaining seats are filled at random). |
+| **Quiz Rush** | 7 questions, one per day of the week. Each day the 2 fastest players with the right answer win the Driver seats (12:00 and 17:00). If fewer than 2 get it right, a new question is asked for the same day (up to 8 per day, then the remaining seats are filled at random). At the end the 14 VIP seats go to everyone who is not a Driver, ranked by number of correct answers and then by average speed, fastest first; if there are not enough, the rest are filled at random. |
 | **Dig Site** | 7 rounds. After a countdown the gift appears: the 4 fastest taps win. Tapping during the dig puts you out for that round. |
 | **Supply Crates** | Each player picks a numbered crate. When the game runs, 28 crates hide a seat (14 Driver, 14 VIP) and each player scratches their own. |
 | **Wheel** | Automatic draw of 28 players. Nobody has to do anything. |

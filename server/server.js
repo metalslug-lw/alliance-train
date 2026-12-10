@@ -14,7 +14,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SERVER_OFF = -2 * 36e5; // Last War server time: UTC-2, no daylight saving
 const GAME_HOUR = 20, LOBBY_MIN = 5;
 const TRAINS = ['12:00', '17:00']; // server time
-// seat order within a day: 1st Driver 12:00, 2nd Driver 17:00, 3rd VIP 12:00, 4th VIP 17:00
+// seat order within a day: 1st Driver 12:00, 2nd Driver 17:00, then VIP 12:00 and 17:00 (in the quiz the VIPs are decided at the end)
 const ORD = [['d', 0], ['d', 1], ['v', 0], ['v', 1]];
 const GAMES = ['quiz', 'dig', 'crates', 'wheel'];
 // timings editable from the leader panel (db.config.gcfg.<game>.p).
@@ -294,17 +294,18 @@ async function quiz() {
   const L0 = live;
   const qs = shuffle(QB.map((q, i) => ({ q, i }))); // always random, from every question in questions.js
   let qn = 0;
-  const MAXTRY = 8;
-  // every day needs 4 players: if fewer than 4 answer correctly, those are saved and a new question is asked for the same day
+  const MAXTRY = 8, DRV = 2;
+  const stats = new Map(); // pid -> { n: correct answers, t: total ms }: used at the end to rank the VIP seats
+  // every day needs 2 Drivers: if fewer than 2 answer correctly, those are saved and a new question is asked for the same day
   for (let r = 0; r < 7 && live === L0 && !L0.abort; r++) {
     const dayIds = [];
-    for (let attempt = 0; dayIds.length < 4 && live === L0 && !L0.abort; attempt++) {
+    for (let attempt = 0; dayIds.length < DRV && live === L0 && !L0.abort; attempt++) {
       if (attempt >= MAXTRY || qn >= qs.length) { // safety net: nobody could be found, complete the day with random players
         const taken = winners(), free = shuffle(activePlayers().filter(p => !taken.has(p.id)));
-        while (dayIds.length < 4 && free.length) dayIds.push(free.pop().id);
+        while (dayIds.length < DRV && free.length) dayIds.push(free.pop().id);
         assignDay(r, dayIds); break;
       }
-      const [cat, text, opts, correct, img] = qs[qn++].q, D = gparam('quiz', 'secs') * 1000, sent = Date.now(), ans = new Map(), won = winners(), need = 4 - dayIds.length;
+      const [cat, text, opts, correct, img] = qs[qn++].q, D = gparam('quiz', 'secs') * 1000, sent = Date.now(), ans = new Map(), won = winners(), need = DRV - dayIds.length;
       live.round = r;
       live.onMsg = (pid, m) => {
         if (m.type !== 'ans' || m.r !== r || ans.has(pid)) return;
@@ -318,13 +319,24 @@ async function quiz() {
       live.onMsg = null;
       for (const fk of live.fakes || []) if (!won.has(fk.id) && Math.random() < .9) ans.set(fk.id, { a: Math.random() < .6 ? correct : (correct + 1) % opts.length, ms: Math.round(700 + Math.random() * (D * .85 - 700)) });
       const ok = [...ans].filter(([pid, x]) => x.a === correct && !won.has(pid)).sort((a, b) => a[1].ms - b[1].ms);
+      for (const [pid, x] of ok) { const st = stats.get(pid) || { n: 0, t: 0 }; st.n++; st.t += x.ms; stats.set(pid, st); }
       const base = dayIds.length;
       ok.slice(0, need).forEach(x => dayIds.push(x[0]));
       assignDay(r, dayIds);
-      setCurrent({ type: 'qres', r, correct, top: ok.slice(0, 8).map(([pid, x], i) => ({ ...pub(byId(pid)), ms: x.ms, seat: i < need ? seatName(base + i) : null })), answers: ans.size, left: 4 - dayIds.length, live: liveSummary() });
+      setCurrent({ type: 'qres', r, correct, top: ok.slice(0, 8).map(([pid, x], i) => ({ ...pub(byId(pid)), ms: x.ms, seat: i < need ? seatName(base + i) : null })), answers: ans.size, left: DRV - dayIds.length, live: liveSummary() });
       await wait(gparam('quiz', 'pause') * 1000);
     }
   }
+  if (live !== L0 || L0.abort) return;
+  // VIP seats (14): everybody who is not a Driver, ranked by correct answers and then by average speed, fastest first
+  const taken = winners();
+  const ranked = [...stats].filter(([pid]) => !taken.has(pid) && byId(pid)).sort((a, b) => b[1].n - a[1].n || a[1].t / a[1].n - b[1].t / b[1].n);
+  const vip = ranked.slice(0, 14).map(([pid, x]) => ({ pid, n: x.n, ms: Math.round(x.t / x.n) }));
+  const used = new Set([...taken, ...vip.map(v => v.pid)]);
+  for (const p of shuffle(activePlayers().filter(p => !used.has(p.id)))) { if (vip.length >= 14) break; vip.push({ pid: p.id, n: 0, ms: 0 }); } // not enough correct answers: fill at random
+  vip.forEach((v, k) => { live.slots[Math.floor(k / 2) * 2 + (k % 2)].v = v.pid; });
+  setCurrent({ type: 'vipres', top: vip.map((v, k) => ({ ...pub(byId(v.pid)), n: v.n, ms: v.ms, day: Math.floor(k / 2), seat: ['v', k % 2] })), live: liveSummary() });
+  await wait(gparam('quiz', 'pause') * 1000 + 6000);
 }
 
 async function dig() {

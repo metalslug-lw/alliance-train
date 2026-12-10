@@ -2,7 +2,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const GAMES = { quiz: ['Quiz Rush', '7 domande, vincono le prime 4 risposte giuste'], dig: ['Dig Site', 'Tocca il regalo per primo, 7 giri'], crates: ['Supply Crates', 'Ogni giocatore sceglie una cassa durante la settimana'], wheel: ['Ruota', 'Estrazione automatica, nessuno deve giocare'] };
+const GAMES = { quiz: ['Quiz Rush', '7 domande: i 2 più veloci di ogni giorno sono Driver, i VIP alla fine per velocità'], dig: ['Dig Site', 'Tocca il regalo per primo, 7 giri'], crates: ['Supply Crates', 'Ogni giocatore sceglie una cassa durante la settimana'], wheel: ['Ruota', 'Estrazione automatica, nessuno deve giocare'] };
 let tok = sessionStorage.getItem('at-admin') || '', data = null;
 async function api(p, o = {}) { const r = await fetch(p, { ...o, headers: { 'content-type': 'application/json', 'x-admin': tok, ...(o.headers || {}) } }); if (r.status === 401) { showLogin(); throw new Error('401'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; }
 function showLogin() { $('loginBox').hidden = false; $('panel').hidden = true; }
