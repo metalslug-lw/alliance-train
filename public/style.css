@@ -1,0 +1,122 @@
+
+/* VOICE: game HUD — terse, military.
+   IDEA: the alliance's war-room tablet: weekly game, live rounds, train shifts.
+   PICTURE: each game's live control (answer grid, tap button, crate grid, wheel) fills the screen.
+   COLOUR and TYPE: gunmetal, hazard yellow, olive/rust; Black Ops One + Barlow Condensed.
+   LAYOUT: one centred phone-width column; header, view, sticky footer bar. */
+:root{color-scheme:dark;--bg:#111518;--pl:#1b2226;--pl2:#1d2428;--ln:#33404a;--ink:#e9eef1;--mu:#93a1ab;--y:#ffb400;--ol:#56663f;--ru:#a4432c;--red:#e0442f;--gr:#7bd34f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Barlow Condensed",Arial Narrow,sans-serif;overflow-x:clip}
+.haz{height:10px;background:repeating-linear-gradient(-45deg,var(--y) 0 12px,#16191b 12px 24px)}
+.wrap{max-width:480px;margin:auto;padding:0 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0 6px}
+h1{font:400 26px/1 "Black Ops One",sans-serif;color:var(--y);margin:0;display:flex;align-items:center;gap:10px}
+.logo{height:34px;width:auto;display:block}
+h2{font:400 24px/1.1 "Black Ops One",sans-serif;margin:14px 0 4px}
+.mu{color:var(--mu);font-size:15px}
+select,button{font:700 17px "Barlow Condensed",sans-serif;min-height:44px;border-radius:8px}
+select{background:var(--pl);color:var(--ink);border:1px solid var(--ln);padding:0 8px}
+button{border:2px solid var(--y);background:var(--y);color:#141414;padding:0 16px;cursor:pointer}
+button.gh{background:transparent;color:var(--y)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tag{display:inline-block;font-size:13px;background:var(--ru);border-radius:4px;padding:1px 8px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.g{min-height:110px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px;background:var(--pl2);border:2px solid var(--ln);color:var(--ink);border-radius:12px}
+.g b{font:400 18px "Black Ops One",sans-serif}.g span{font-size:15px;color:#c5ced4;font-weight:500;line-height:1.2}
+.g[aria-pressed=true]{border-color:var(--y);background:#2b2610}.g[aria-pressed=true] b{color:var(--y)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.card{background:var(--pl);border:2px solid var(--ln);border-radius:12px;padding:16px;margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
+.steps div{height:30px;border-radius:5px;background:#232c31;display:grid;place-items:center;font-size:14px;font-weight:700;color:#c5ced4}
+.steps .done{background:var(--ol)}.steps .now{background:var(--y);color:#141414}
+.bar{height:8px;border-radius:4px;background:#232c31;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--y);width:100%}
+.q{font-size:24px;font-weight:700;line-height:1.2}
+.qimg{display:block;width:220px;max-width:100%;aspect-ratio:440/370;object-fit:cover;border-radius:14px;margin:8px auto 12px;border:2px solid var(--y)}
+.ans{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ans button{background:var(--pl2);border:2px solid var(--ln);color:var(--ink);text-align:left;display:flex;gap:12px;align-items:center;min-height:54px;font-weight:600;font-size:20px}
+.ans button i{font-style:normal;width:30px;height:30px;border-radius:6px;background:var(--ln);display:grid;place-items:center;font-size:16px;flex:none}
+.ans .pick{border-color:var(--y);background:#2b2610;color:#ffe08a}.ans .ok{border-color:var(--gr)}.ans .ok i{background:var(--gr);color:#111}.ans .ko{border-color:var(--red)}
+.live{background:#151a1d;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin-top:14px}
+.live:empty{display:none}.live p span:last-child{white-space:nowrap;flex:none}.live small{white-space:nowrap}.live p{display:flex;justify-content:space-between;gap:8px;margin:3px 0;font-size:18px}
+.live .me{color:#ffe08a}
+.av{width:28px;height:28px;border-radius:6px;object-fit:cover;border:1px solid var(--ln);vertical-align:middle;margin-right:6px}
+.dig{margin:12px 0 6px}
+#fBtn{position:relative;display:block;width:100%;aspect-ratio:36/34;padding:0;border-radius:14px;border:2px solid #4a4760;background:#8e8aa3;overflow:hidden;touch-action:manipulation;color:#fff}
+#fBtn>svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:50%;top:47%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .2s}
+.pin svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px #0006)}
+.num{position:absolute;left:50%;top:-6%;transform:translate(-50%,-100%);font:400 34px/1 "Black Ops One",sans-serif;color:#fff;text-shadow:0 2px 0 #222,0 0 6px #000;font-variant-numeric:tabular-nums}
+.cnt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:700 16px "Barlow Condensed",sans-serif;color:#fff;background:#0007;border-radius:8px;padding:0 8px}
+.pk,.gf{transition:opacity .2s}.gf,.cnt{opacity:0}
+.st-go .pk,.st-done .pk,.st-miss .pk,.st-full .pk{opacity:0}.st-go .gf,.st-done .gf,.st-miss .gf,.st-full .gf,.st-go .cnt,.st-done .cnt,.st-miss .cnt,.st-full .cnt{opacity:1}
+.st-go .pin{animation:bob .4s infinite alternate}
+.lbl{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;font:700 16px "Barlow Condensed",sans-serif;color:#cfe3ff;text-shadow:0 1px 2px #000;background:linear-gradient(90deg,transparent,#1b2a4a99 20%,#1b2a4a99 80%,transparent);padding:2px 28px}
+.pill{position:absolute;left:10px;right:10px;bottom:-2px;display:none}
+.win{position:absolute;inset:0;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+.st-done .win,.st-full .win{opacity:1}
+.rib{position:relative;width:92%;padding:10px 0 8px;text-align:center;background:linear-gradient(#f3d08a,#d79a3a);color:#4a2a08;font:400 26px/1 "Black Ops One",sans-serif;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);transform:scale(.6);transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.rib small{display:block;font:700 15px "Barlow Condensed",sans-serif;color:#6b4412;margin-top:4px}
+.st-done .rib,.st-full .rib{transform:scale(1)}.st-full .rib{background:linear-gradient(#c9ced2,#8f979d);color:#2a2f33}
+.rew{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 17px "Barlow Condensed",sans-serif}
+.rew b{display:grid;place-items:center;width:92px;height:92px;border-radius:10px;background:linear-gradient(#5aa7e0,#2c6fa8);border:3px solid #cfe8ff;font:400 15px/1.1 "Black Ops One",sans-serif;color:#fff;text-align:center;text-shadow:0 2px 0 #123}
+.st-full .rew{display:none}
+#fTxt{display:block;text-align:center;font:400 22px "Black Ops One",sans-serif;margin-top:8px;color:var(--mu);min-height:28px;font-variant-numeric:tabular-nums}
+.st-go~#fTxt{color:var(--gr)}
+@keyframes bob{to{transform:translate(-50%,-56%)}}
+@media(prefers-reduced-motion:reduce){.st-go .pin{animation:none}.rib{transition:none}}
+.clock{font:400 44px/1 "Black Ops One",sans-serif;text-align:center;color:#56636c;margin-top:6px;font-variant-numeric:tabular-nums}.clock.on{color:var(--gr)}.clock.stop{color:var(--y)}
+.crates{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:12px}
+.crates button{min-height:34px;padding:0;border-radius:5px;font-size:12px;border:1px solid var(--ln);background:var(--ol);color:#fff}
+.crates .tk{background:#3a464e;color:var(--mu)}.crates .mine{background:var(--y);color:#111;border-color:#fff}
+.crates .wd{background:#2b6cb0;color:#fff}.crates .wv{background:var(--ru);color:#fff}
+.scr{position:relative;width:220px;height:140px;margin:14px auto;border-radius:12px;overflow:hidden;background:#2b2610;border:2px solid var(--y);display:grid;place-items:center;text-align:center}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.scr b{font:400 22px "Black Ops One",sans-serif;color:var(--y)}
+.wheel{width:min(86vw,360px);aspect-ratio:1;margin:12px auto 0}.wheel svg{width:100%;height:100%;display:block}
+#rot{transform-box:view-box;transform-origin:200px 200px}
+.cars{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.car{background:var(--pl2);border:2px solid #3c4a53;border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:center}
+.tr{display:flex;flex-direction:column;gap:6px}.trr{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}.trr+.trr{border-top:1px dashed var(--ln);padding-top:6px}.tm{font-size:14px;font-weight:700;color:var(--y)}
+.day{background:var(--y);color:#141414;font:400 14px/1.1 "Black Ops One",sans-serif;border-radius:4px;padding:3px 0;text-align:center}
+.who{display:flex;align-items:center;min-width:0}.who div{min-width:0}.who small{display:block;font-size:12px;color:var(--mu);line-height:1}
+.who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .me{color:#ffe08a}
+.msg{font-size:19px;font-weight:700;color:var(--y);text-align:center;min-height:26px;margin-top:10px}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 10px;display:flex;gap:10px}.foot>*{flex:1}
+@media(prefers-reduced-motion:reduce){#rot{transition:none!important}}
+
+/* ---- live app additions ---- */
+.login{display:flex;flex-direction:column;gap:8px}.login .row>*{flex:1 1 140px}
+input{font:600 17px "Barlow Condensed",sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--ln);background:#0c1013;color:var(--ink)}
+input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mebar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:16px}
+.mebar button{min-height:36px;padding:0 10px;font-size:15px}
+.next{display:flex;gap:14px;align-items:center}.gi{width:56px;height:56px;border-radius:10px;background:var(--y);display:grid;place-items:center;flex:none}
+.gn{font:400 24px/1.05 "Black Ops One",sans-serif}
+.cdn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-top:12px}
+.cdn div{background:#0b0e10;border:1px solid var(--ln);border-radius:6px;padding:6px 0}.cdn b{display:block;font:400 26px "Black Ops One",sans-serif;color:var(--y)}.cdn span{font-size:13px;color:var(--mu)}
+.av0{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--ol);font:400 13px "Black Ops One",sans-serif;vertical-align:middle;margin-right:6px}
+.err{color:var(--red);font-weight:700}
+#gt{min-height:0}
+.goog-te-gadget{color:var(--mu)!important;font-size:12px!important}.goog-te-gadget select{background:var(--pl);color:var(--ink);border:1px solid var(--ln);border-radius:6px;min-height:34px}
+
+.arm{transform-box:fill-box;transform-origin:100% 100%}
+.st-wait .arm{animation:dig .7s ease-in-out infinite alternate}
+@keyframes dig{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.tags{position:absolute;inset:0;pointer-events:none}
+.tag2{position:absolute;display:flex;align-items:center;gap:4px;font:700 13px "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap;animation:pop2 .3s ease-out}
+.tag2 img,.tag2 i{width:26px;height:26px;border-radius:4px;border:2px solid #ffc83d;object-fit:cover;background:#56663f;font-style:normal;display:grid;place-items:center}
+.st-done .tags,.st-full .tags{opacity:.25}
+.tag2 span{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+@keyframes pop2{from{transform:scale(.4);opacity:0}}
+.desp{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font:700 14px "Barlow Condensed",sans-serif;color:#e9eef1;text-shadow:0 1px 2px #000;white-space:nowrap;opacity:0}
+.st-go .desp,.st-done .desp,.st-miss .desp,.st-full .desp{opacity:1}
+.st-go .gf,.st-done .gf{filter:drop-shadow(0 0 10px #7fd7ff)}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;opacity:0}
+.st-done .conf i{animation:fall 1.8s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(420px) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.st-wait .arm,.st-done .conf i{animation:none}}
+.cdn[hidden]{display:none}
+
+tr.onl{background:rgba(60,200,100,.12)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3cc864;box-shadow:0 0 6px #3cc864;margin:0 4px 0 6px;vertical-align:middle}
+.gi:has(img){background:none}.gi img{width:56px;height:56px}.g img{border-radius:10px}

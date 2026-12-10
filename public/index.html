@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IvX Train Assignment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="ivx-logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="haz"></div>
+<div class="wrap">
+<header><h1><img src="ivx-logo.png" alt="IVX" class="logo">IvX Train Assignment</h1>
+<label class="mu" style="display:flex;gap:6px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffb400" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><select id="lang" aria-label="Language"><option value="auto">Auto</option><option value="en">English</option><option value="it">Italiano</option></select></label></header>
+<div id="gt"></div>
+<div class="mu"><span data-t="sub"></span> · <span id="online"></span></div>
+
+<div class="card login" id="loginBox" hidden>
+  <b data-t="who"></b>
+  <div class="row"><select id="lgName" aria-label="Player"></select><input id="lgPin" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN"></div>
+  <button id="lgGo" data-t="enter"></button>
+  <span class="mu" data-t="pinHelp"></span><span class="err" id="lgErr"></span>
+  <button class="gh" id="toReg" data-t="toReg"></button>
+</div>
+<div class="card login" id="regBox" hidden>
+  <b data-t="regTitle"></b>
+  <div class="row"><input id="rgName" maxlength="24" autocomplete="nickname" data-ph="regName" aria-label="Name"><input id="rgPin" inputmode="numeric" maxlength="4" data-ph="regPin" aria-label="PIN"></div>
+  <button id="rgGo" data-t="regGo"></button>
+  <span class="mu" data-t="regHelp"></span><span class="err" id="rgErr"></span>
+  <button class="gh" id="toLogin" data-t="toLogin"></button>
+</div>
+<div class="mebar" id="meBar" hidden><span id="meName"></span><button class="gh" id="logout" data-t="logout"></button></div>
+
+<section id="v-home">
+  <div class="card">
+    <div class="mu" data-t="thisSunday"></div>
+    <div class="next" style="margin-top:8px"><div class="gi"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.2" aria-hidden="true"><rect x="4" y="5" width="16" height="12" rx="2"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/><path d="M4 11h16"/></svg></div>
+      <div><div class="gn" id="gName"></div><div class="mu" id="gDesc"></div></div></div>
+    <div class="cdn"><div><b id="cdD">-</b><span data-t="days"></span></div><div><b id="cdH">-</b><span data-t="hrs"></span></div><div><b id="cdM">-</b><span data-t="min"></span></div><div><b id="cdS">-</b><span data-t="sec"></span></div></div>
+    <p class="mu" id="gWhen"></p>
+    <button class="gh" id="tzBtn" hidden></button>
+    <p class="mu" id="gRules" hidden></p>
+  </div>
+  <details class="card" id="howBox"><summary data-t="howTitle"></summary>
+    <div class="how">
+      <p><img src="logos/quiz.svg" alt="" width="40" height="40" style="float:left;margin:0 10px 4px 0"><b data-t="quiz"></b><br><span class="mu" data-t="howQuiz"></span></p>
+      <p><img src="logos/dig.svg" alt="" width="40" height="40" style="float:left;margin:0 10px 4px 0"><b data-t="dig"></b><br><span class="mu" data-t="howDig"></span></p>
+      <p><img src="logos/crates.svg" alt="" width="40" height="40" style="float:left;margin:0 10px 4px 0"><b data-t="crates"></b><br><span class="mu" data-t="howCrates"></span></p>
+      <p><img src="logos/wheel.svg" alt="" width="40" height="40" style="float:left;margin:0 10px 4px 0"><b data-t="wheel"></b><br><span class="mu" data-t="howWheel"></span></p>
+      <p class="mu" style="clear:both" data-t="howSeats"></p>
+    </div>
+  </details>
+  <div id="crateBox" hidden>
+    <h2 data-t="crateTitle"></h2>
+    <p class="mu" data-t="crateRule"></p>
+    <div class="crates" id="crates"></div>
+    <p class="msg" id="cMsg"></p>
+  </div>
+  <h2 data-t="shifts"></h2>
+  <div class="mu" id="resSub"></div>
+  <div class="cars" id="cars"></div>
+  <div class="foot"><button id="copy" class="gh" data-t="copy"></button></div>
+  <details class="card" id="histBox" hidden><summary data-t="history"></summary><div id="hist" class="mu"></div></details>
+</section>
+
+<section id="v-live" hidden>
+  <h2 id="lvTitle"></h2>
+  <div class="steps" id="steps"></div>
+
+  <div id="g-quiz" hidden>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><span id="qInfo"></span><b id="qTime" style="font:400 24px 'Black Ops One';color:var(--y);flex:none"></b></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="card"><div class="mu" id="qCat"></div><img id="qImg" class="qimg" alt="" hidden><div class="q" id="qText"></div></div>
+    <div class="ans" id="qAns"></div>
+  </div>
+
+  <div id="g-dig" hidden><div class="dig"><button id="fBtn" class="st-idle" aria-label="Dig site">
+    <svg viewBox="0 0 360 340" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f7b95"/><stop offset="1" stop-color="#a7a3b9"/></linearGradient>
+      <g id="pine"><path d="M0 -46 L-16 -6 L16 -6Z" fill="#eef1f6"/><path d="M0 -46 L16 -6 L0 -6Z" fill="#c9cfda"/><path d="M0 -26 L-20 12 L20 12Z" fill="#e3e7ee"/><path d="M0 -26 L20 12 L0 12Z" fill="#b8bfcc"/><rect x="-3" y="12" width="6" height="8" fill="#5a4a44"/></g></defs>
+      <rect width="360" height="340" fill="url(#gd)"/>
+      <g fill="#e9ecf3" opacity=".55"><ellipse cx="60" cy="70" rx="50" ry="14"/><ellipse cx="300" cy="300" rx="60" ry="16"/><ellipse cx="290" cy="60" rx="40" ry="10"/></g>
+      <use href="#pine" x="70" y="80"/><use href="#pine" x="300" y="70"/><use href="#pine" x="40" y="300"/><use href="#pine" x="215" y="45"/>
+      <ellipse cx="160" cy="230" rx="120" ry="42" fill="#4d3d39"/><ellipse cx="160" cy="226" rx="104" ry="32" fill="#352927"/>
+      <g fill="#6d5b52"><path d="M70 240 l10 -8 l8 8z"/><path d="M230 250 l12 -10 l8 10z"/><path d="M120 258 l8 -6 l8 6z"/></g>
+      <g stroke="#7fd7ff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"><path d="M60 214 l8 4 M84 250 l10 2 M200 262 l8 -2 M250 236 l9 3 M110 200 l6 5"/></g>
+      <g transform="translate(220 170)">
+        <rect x="-20" y="70" width="150" height="34" rx="17" fill="#2b2b33"/><g fill="#55555f"><circle cx="0" cy="87" r="10"/><circle cx="40" cy="87" r="10"/><circle cx="80" cy="87" r="10"/><circle cx="112" cy="87" r="10"/></g>
+        <path d="M-6 20 H128 L136 70 H-14Z" fill="#e2ad1f"/><path d="M-6 20 H128 L136 70 H120 L112 32 H-6Z" fill="#c7931a"/>
+        <rect x="60" y="-24" width="56" height="46" rx="6" fill="#efbf2e"/><rect x="70" y="-16" width="34" height="20" rx="3" fill="#5b6b78"/>
+        <path d="M96 -40 q12 -4 12 10" stroke="#6b5a3a" stroke-width="6" fill="none"/>
+        <g class="arm"><path d="M10 24 L-70 -40 L-60 -52 L22 10Z" fill="#efbf2e"/><path d="M-66 -46 L-150 18 L-138 30 L-58 -34Z" fill="#e2ad1f"/>
+        <path d="M-150 18 l-22 8 l6 30 l34 -6z" fill="#8b8f96"/></g>
+      </g>
+    </svg>
+    <span class="pin"><span class="num" id="fNum"></span>
+      <svg viewBox="0 0 120 140"><path d="M60 136 L38 104 A54 54 0 1 1 82 104Z" fill="#f4f1fb"/><circle cx="60" cy="60" r="46" fill="#6f5f9e"/>
+        <circle cx="60" cy="60" r="42" fill="none" stroke="#3d3366" stroke-width="8"/><circle id="fRing" cx="60" cy="60" r="42" fill="none" stroke="#8fe04a" stroke-width="8" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+        <g class="pk" transform="translate(60 60) rotate(-20)"><path d="M-26 -10 Q0 -32 26 -10 Q0 -20 -26 -10Z" fill="#f4f1fb"/><rect x="-4" y="-16" width="8" height="40" rx="3" fill="#f4f1fb"/></g>
+        <g class="gf"><rect x="34" y="52" width="52" height="34" rx="4" fill="#2f6fb0"/><rect x="30" y="40" width="60" height="16" rx="3" fill="#3f86cf"/><rect x="55" y="40" width="10" height="46" fill="#ffc83d"/><path d="M60 40 q-16 -18 -22 -4 q4 6 22 4 q16 -18 22 -4 q-4 6 -22 4" fill="#ffc83d"/></g>
+      </svg><span class="cnt" id="fCnt">0/4</span></span>
+    <span class="tags" id="fTags"></span><span class="desp" id="fDesp"></span><span class="lbl" id="fLbl"></span>
+    <span class="conf"><i style="left:0%;background:#ffc83d;animation-delay:0ms"></i><i style="left:37%;background:#7bd34f;animation-delay:53ms"></i><i style="left:74%;background:#4fb3ff;animation-delay:106ms"></i><i style="left:11%;background:#e0442f;animation-delay:159ms"></i><i style="left:48%;background:#ffffff;animation-delay:212ms"></i><i style="left:85%;background:#ffc83d;animation-delay:265ms"></i><i style="left:22%;background:#7bd34f;animation-delay:318ms"></i><i style="left:59%;background:#4fb3ff;animation-delay:371ms"></i><i style="left:96%;background:#e0442f;animation-delay:424ms"></i><i style="left:33%;background:#ffffff;animation-delay:477ms"></i><i style="left:70%;background:#ffc83d;animation-delay:530ms"></i><i style="left:7%;background:#7bd34f;animation-delay:583ms"></i><i style="left:44%;background:#4fb3ff;animation-delay:36ms"></i><i style="left:81%;background:#e0442f;animation-delay:89ms"></i><i style="left:18%;background:#ffffff;animation-delay:142ms"></i><i style="left:55%;background:#ffc83d;animation-delay:195ms"></i><i style="left:92%;background:#7bd34f;animation-delay:248ms"></i><i style="left:29%;background:#4fb3ff;animation-delay:301ms"></i></span><span class="win"><span class="rib" id="fRib">Congratulations!<small id="fRibS"></small></span><span class="rew"><b id="fRew"></b><span id="fRewS"></span></span></span>
+  </button><span id="fTxt">…</span></div></div>
+
+  <div id="g-crates" hidden>
+    <div id="scrBox" hidden>
+      <div class="scr"><b id="scrPrize"></b><canvas id="scr" width="220" height="140" aria-label="Scratch area"></canvas></div>
+      <p class="mu" style="text-align:center" data-t="scratchHint"></p>
+    </div>
+    <div class="crates" id="crates2"></div>
+  </div>
+
+  <div id="g-wheel" hidden>
+    <div class="wheel"><svg viewBox="0 0 400 400" role="img" aria-label="Wheel"><circle cx="200" cy="200" r="196" fill="#2b353b" stroke="#566670" stroke-width="4"/><g id="rot"></g><circle cx="200" cy="200" r="30" fill="#1b2226" stroke="#ffb400" stroke-width="5"/><path d="M200 46 L184 8 L216 8Z" fill="#e0442f" stroke="#111" stroke-width="3"/></svg></div>
+  </div>
+
+  <p class="msg" id="lvMsg"></p>
+  <div class="live" id="lvTop"></div>
+  <div class="cars" id="lvCars"></div>
+</section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

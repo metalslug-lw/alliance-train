@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<rect x="3" y="3" width="90" height="90" rx="20" fill="#1b2226" stroke="#ffb400" stroke-width="4"/>
+<path d="M3 72h90v6a17 17 0 0 1-17 15H20A17 17 0 0 1 3 78z" fill="#4d3d39"/>
+<path d="M3 72h90" stroke="#352927" stroke-width="3"/>
+<path d="M60 72c3-9 11-9 14 0z" fill="#6a5650"/>
+<!-- tracks -->
+<rect x="14" y="62" width="44" height="12" rx="6" fill="#2a3237" stroke="#111518" stroke-width="2.5"/>
+<g fill="#93a1ab"><circle cx="21" cy="68" r="2.6"/><circle cx="36" cy="68" r="2.6"/><circle cx="51" cy="68" r="2.6"/></g>
+<!-- body + cab -->
+<rect x="16" y="50" width="38" height="13" rx="3" fill="#ffb400" stroke="#111518" stroke-width="2.5"/>
+<path d="M20 50V38a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v12z" fill="#ffb400" stroke="#111518" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M24 40h12v8H24z" fill="#9fd3e6" stroke="#111518" stroke-width="2"/>
+<!-- arm -->
+<path d="M40 46L58 24L72 40" fill="none" stroke="#111518" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 46L58 24L72 40" fill="none" stroke="#ffb400" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- bucket -->
+<path d="M68 38l12-2 4 12-9 6c-5-2-8-8-7-16z" fill="#93a1ab" stroke="#111518" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M79 52l5-4" stroke="#e9eef1" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="58" cy="24" r="3" fill="#111518"/>
+<g fill="#ffb400"><circle cx="84" cy="62" r="2"/><circle cx="78" cy="58" r="1.6"/><circle cx="88" cy="56" r="1.4"/></g>
+</svg>

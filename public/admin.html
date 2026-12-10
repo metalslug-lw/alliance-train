@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leader HQ · IvX Train Assignment</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="ivx-logo.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.haz{background:repeating-linear-gradient(-45deg,#e0442f 0 12px,#16191b 12px 24px)}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:middle}
+td input{min-height:36px;width:100%;font-size:16px}td button{min-height:36px;padding:0 8px;font-size:14px}
+.pincode{font:400 18px "Black Ops One",sans-serif;color:var(--y);letter-spacing:2px}
+.off td{opacity:.45}
+.wrap{max-width:760px}
+label.f{display:flex;gap:8px;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<div class="haz"></div>
+<div class="wrap">
+<header><h1><img src="ivx-logo.png" alt="IVX" class="logo">Leader HQ</h1><a href="./" style="color:var(--y)">Torna all'app</a></header>
+
+<div class="card" id="loginBox">
+  <b>Password del leader</b>
+  <div class="row" style="margin-top:8px"><input id="pw" type="password" autocomplete="current-password" aria-label="Password"><button id="go">Entra</button></div>
+  <span class="err" id="err"></span>
+</div>
+
+<div id="panel" hidden>
+  <div class="card">
+    <h2 style="margin-top:0">Giochi</h2>
+    <p class="mu" id="nextTxt"></p>
+    <div class="games" id="games"></div>
+    <div style="margin-top:12px"><b>Avvia o programma il gioco scelto qui sopra</b>
+      <p class="mu" style="margin:4px 0 8px">"Avvia ora" parte subito e <b>salva il risultato</b> per la prossima settimana. Oppure scegli data e ora (di default in server time, UTC−2, cioè l’ora di Last War; con il pulsante puoi usare il tuo fuso): parte da solo, anche se nessuno è collegato. Ideale per Ruota e Supply Crates. Se programmi un gioco, gli utenti vedono il conto alla rovescia fino a quell’ora; se lo scegli soltanto, vedono il gioco senza orario.</p>
+      <div id="runBox"></div><div id="schedList"></div></div>
+    <div class="card" style="margin-top:12px"><b>Estrazione casuale</b>
+      <p class="mu" style="margin:4px 0 8px">Sorteggia giocatori a caso con la ruota. Non c’entra con i 28 posti del treno e non salva nulla.</p>
+      <div class="row" style="align-items:center"><label>Quanti? <input type="number" id="drawN" min="1" max="100" value="3" style="width:80px"></label>
+      <label style="flex:2"><input type="checkbox" id="drawOn"> solo giocatori online</label><button id="drawGo">Estrai</button></div></div>
+    <details style="margin-top:12px"><summary><b>Tempi di Quiz e Dig Site</b></summary><div id="edit"></div></details>
+    <div class="foot" style="position:static"><label class="mu" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="testFake" checked> usa giocatori finti (fino a 100)</label><button id="testBtn" class="gh">Prova adesso (non salva)</button><button id="stopBtn" class="gh">Ferma gioco in corso</button></div>
+    <p class="mu">"Prova adesso" fa partire il gioco scelto per tutti quelli collegati, con l'etichetta PROVA. Utile per spiegare il gioco all'alleanza.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Risultati</h2>
+    <div class="row" style="align-items:center"><select id="resSel" aria-label="Scegli i risultati"><option value="">Scegli una settimana…</option></select><button id="resDel" class="gh" hidden>Elimina risultato</button></div>
+    <div id="resOut" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Giocatori · <span id="cnt"></span></h2>
+    <div class="row"><input id="newName" placeholder="Nome nuovo giocatore" maxlength="24"><button id="add">Aggiungi</button></div>
+    <div class="row" style="margin-top:10px"><input id="filter" placeholder="Cerca…"></div>
+    <p class="mu">Ogni giocatore entra con il proprio nome e il PIN. Mandalo in privato in gioco. I PIN sono nascosti: "Nuovo PIN" ne crea uno nuovo (lo vedi una sola volta) e disconnette chi usa quello vecchio.</p>
+    <div id="pinMsg" hidden style="margin:10px 0;padding:12px;border:2px solid var(--y);border-radius:12px;text-align:center"></div>
+    <div class="scroll"><table><thead><tr><th></th><th>Nome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</div>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

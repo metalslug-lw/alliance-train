@@ -1,0 +1,14 @@
+{
+  "name": "alliance-train",
+  "version": "1.0.0",
+  "description": "IvX Train Assignment server",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "private": true
+}
