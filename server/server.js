@@ -341,7 +341,8 @@ async function dig() {
       if (!(ms >= 100 && ms <= WIN) || el - CD - ms > MAX_LAG || el < CD - MAX_LAG) return taps.set(pid, { early: true });
       taps.set(pid, { ms });
     };
-    const owner = others[crypto.randomInt(0, others.length)];
+    const on = new Set([...clients].filter(c => c.readyState === 1 && c.pid).map(c => c.pid)), pool = others.filter(p => on.has(p.id)); // the dig belongs to a random online player
+    const owner = (pool.length ? pool : others)[crypto.randomInt(0, (pool.length || others.length))];
     setCurrent({ type: 'dig', r, owner: pub(owner), cd: CD, win: WIN });
     await wait(CD + WIN + MAX_LAG);
     if (live !== L0) return;
