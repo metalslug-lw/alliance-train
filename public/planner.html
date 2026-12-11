@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pianificatore · IvX Train Assignment</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="ivx-logo.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.haz{background:repeating-linear-gradient(-45deg,#e0442f 0 12px,#16191b 12px 24px)}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px 4px;border-bottom:1px solid var(--ln);text-align:left}
+.wrap{max-width:760px}.ph{opacity:.6;font-style:italic}
+</style>
+</head>
+<body>
+<div class="haz"></div>
+<div class="wrap">
+<header><h1><img src="ivx-logo.png" alt="IVX" class="logo">Pianificatore</h1><span><a href="admin.html" style="color:var(--y);margin-right:14px">Leader HQ</a><a href="./" style="color:var(--y)">Torna all'app</a></span></header>
+<div class="card" id="noauth" hidden><b>Accesso riservato agli admin.</b> <a href="admin.html" style="color:var(--y)">Vai al login di Leader HQ</a>.</div>
+<div id="panel" hidden>
+  <div class="card">
+    <h2 style="margin-top:0">Rotazione treni</h2>
+    <p class="mu">Ogni giocatore registrato guida <b>una sola volta</b> ed è VIP <b>una sola volta</b> nell'intero ciclo (e mai Driver e VIP nella stessa settimana). Se i giocatori sono meno di 100 si aggiungono segnaposto <b>m1, m2…</b> fino a 100. Il ciclo dura tante settimane quante servono: 7 giorni × treni posti Driver + altrettanti VIP a settimana.</p>
+    <div class="row" style="align-items:center"><label>Treni al giorno <select id="n"><option>1</option><option>2</option></select></label><button id="gen">Genera piano</button><button id="del" class="gh" hidden>Elimina piano</button></div>
+    <p class="mu" id="info"></p>
+  </div>
+  <div class="card" id="out" hidden>
+    <div class="row" style="align-items:center"><label>Settimana <select id="wk"></select></label><button id="csv" class="gh">Scarica CSV</button></div>
+    <div class="scroll" id="tbl" style="margin-top:10px"></div>
+  </div>
+</div>
+</div>
+<script>
+'use strict';
+{
+const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+let tok = sessionStorage.getItem('at-admin') || '', plan = null, active = 0;
+async function api(p, o = {}) { const r = await fetch(p, { ...o, headers: { 'content-type': 'application/json', 'x-admin': tok } }); if (r.status === 401) throw new Error('401'); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; }
+async function login() {
+  const pt = localStorage.getItem('at-token'); if (!pt) throw 0;
+  const r = await fetch('api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'x-token': pt }, body: '{}' }); if (!r.ok) throw 0;
+  tok = (await r.json()).token; sessionStorage.setItem('at-admin', tok);
+}
+async function load() { const r = await api('api/admin/plan'); plan = r.plan; active = r.active; $('noauth').hidden = true; $('panel').hidden = false; render(); }
+const nm = x => x ? (x.id ? esc(x.name) : `<span class="ph">${esc(x.name)}</span>`) : '<span class="mu">—</span>';
+function render() {
+  $('del').hidden = !plan; $('out').hidden = !plan;
+  if (!plan) { $('info').textContent = 'Giocatori registrati attivi: ' + active + (active < 100 ? ' → verranno aggiunti ' + (100 - active) + ' segnaposto (m1…m' + (100 - active) + ').' : '.'); return; }
+  $('n').value = plan.n;
+  $('info').textContent = 'Piano attuale: ' + plan.n + ' tren' + (plan.n === 1 ? 'o' : 'i') + ' al giorno · ' + plan.weeks.length + ' settimane · ' + (plan.real + plan.pad) + ' persone (' + plan.real + ' reali' + (plan.pad ? ' + ' + plan.pad + ' segnaposto' : '') + ').';
+  const keep = $('wk').value; $('wk').innerHTML = plan.weeks.map((_, i) => `<option value="${i}">Settimana ${i + 1}</option>`).join(''); if (keep && +keep < plan.weeks.length) $('wk').value = keep; showWeek();
+}
+function showWeek() {
+  const w = plan.weeks[+$('wk').value || 0], n = plan.n;
+  $('tbl').innerHTML = '<table><thead><tr><th>Giorno</th><th>Treno</th><th>Driver</th><th>VIP</th></tr></thead><tbody>' + w.map((s, i) => `<tr><td>${DAYS[Math.floor(i / n)]}</td><td>${esc(plan.trains[i % n])}</td><td>${nm(s.d)}</td><td>${nm(s.v)}</td></tr>`).join('') + '</tbody></table>';
+}
+$('wk').onchange = showWeek;
+$('gen').onclick = async () => { if (plan && !confirm('Sostituire il piano esistente con uno nuovo?')) return; try { plan = (await api('api/admin/plan', { method: 'POST', body: JSON.stringify({ n: +$('n').value }) })).plan; $('wk').value = 0; render(); } catch (e) { alert('Errore: ' + e.message); } };
+$('del').onclick = async () => { if (!confirm('Eliminare il piano?')) return; await api('api/admin/plan', { method: 'DELETE' }); plan = null; render(); };
+$('csv').onclick = () => {
+  const rows = [['Settimana', 'Giorno', 'Treno', 'Driver', 'VIP']];
+  plan.weeks.forEach((w, wi) => w.forEach((s, i) => rows.push([wi + 1, DAYS[Math.floor(i / plan.n)], plan.trains[i % plan.n], s.d ? s.d.name : '', s.v ? s.v.name : ''])));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'piano-treni.csv'; a.click();
+};
+load().catch(() => login().then(load).catch(() => { $('noauth').hidden = false; }));
+}
+</script>
+</body>
+</html>

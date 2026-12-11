@@ -33,7 +33,7 @@ fs.mkdirSync(path.join(DATA_DIR, 'avatars'), { recursive: true });
 /* ---------- storage (two JSON files, atomic writes) ---------- */
 const PLAYERS_FILE = path.join(DATA_DIR, 'players.json'); // players, sessions, admins
 const GAMES_FILE = path.join(DATA_DIR, 'games.json'); // config, weeks, crates, schedule
-const PKEYS = ['players', 'sessions', 'admins'], GKEYS = ['config', 'weeks', 'crates', 'schedule'];
+const PKEYS = ['players', 'sessions', 'admins'], GKEYS = ['config', 'weeks', 'crates', 'schedule', 'plan'];
 let db;
 function load() {
   db = { players: [], config: { game: null }, weeks: {}, crates: {}, sessions: {}, admins: {} };
@@ -241,6 +241,26 @@ app.delete('/api/admin/schedule/:id', needAdmin, (req, res) => { db.schedule = (
 app.post('/api/admin/stop', needAdmin, (req, res) => { if (live) { live.abort = true; live = null; broadcast({ type: 'stopped' }); broadcast({ type: 'refresh' }); } res.json({ ok: true }); });
 app.get('/api/admin/weeks', needAdmin, (req, res) => res.json({ weeks: Object.keys(db.weeks).sort().reverse().map(k => ({ ...weekOut(k), at: db.weeks[k].at })) }));
 app.delete('/api/admin/weeks/:key', needAdmin, (req, res) => { delete db.weeks[req.params.key]; save(); broadcast({ type: 'refresh' }); res.json({ ok: true }); });
+
+/* ---- rotation plan: every player drives once and is VIP once over the whole cycle ---- */
+const PLAN_MIN = 100;
+function buildPlan(n) {
+  const real = db.players.filter(p => p.active), pad = Math.max(0, PLAN_MIN - real.length);
+  const people = real.map(p => ({ id: p.id, name: p.name })).concat(Array.from({ length: pad }, (_, i) => ({ id: null, name: 'm' + (i + 1) })));
+  const P = people.length, S = 7 * n, W = Math.ceil(P / S), D = shuffle(people);
+  const shift = P > S ? S : 1; // VIP of week w = Driver of week w+1: nobody is Driver and VIP in the same week
+  const V = []; for (let i = 0; i < P; i++) V.push(D[(i + shift) % P]);
+  for (let w = 0; w < W; w++) { const blk = shuffle(V.slice(w * S, (w + 1) * S)); blk.forEach((x, k) => { V[w * S + k] = x; }); }
+  const weeks = Array.from({ length: W }, (_, w) => Array.from({ length: S }, (_, k) => ({ d: D[w * S + k] || null, v: V[w * S + k] || null })));
+  const t = trainList(), trains = t.length === n ? t : DEF_TRAINS.slice(0, n);
+  return { n, trains, at: Date.now(), real: real.length, pad, weeks };
+}
+app.get('/api/admin/plan', needAdmin, (req, res) => res.json({ plan: db.plan || null, active: db.players.filter(p => p.active).length }));
+app.post('/api/admin/plan', needAdmin, (req, res) => {
+  const n = Math.round(+req.body.n); if (!(n >= 1 && n <= MAX_TRAINS)) return res.status(400).json({ error: 'n' });
+  db.plan = buildPlan(n); save(); res.json({ plan: db.plan });
+});
+app.delete('/api/admin/plan', needAdmin, (req, res) => { delete db.plan; save(); res.json({ ok: true }); });
 
 /* ---------- realtime ---------- */
 const server = http.createServer(app);
