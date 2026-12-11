@@ -13,12 +13,14 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SERVER_OFF = -2 * 36e5; // Last War server time: UTC-2, no daylight saving
 const GAME_HOUR = 20, LOBBY_MIN = 5;
-const TRAINS = ['12:00', '17:00']; // server time
-// seat order within a day: 1st Driver 12:00, 2nd Driver 17:00, then VIP 12:00 and 17:00 (in the quiz the VIPs are decided at the end)
-const ORD = [['d', 0], ['d', 1], ['v', 0], ['v', 1]];
+// trains per day (1-4) and their times (server time) are chosen by the leader: db.config.trains
+const DEF_TRAINS = ['12:00', '17:00'], MAX_TRAINS = 2;
+const trainList = () => { const t = db && db.config && db.config.trains; return Array.isArray(t) && t.length >= 1 && t.length <= MAX_TRAINS && t.every(x => /^\d{2}:\d{2}$/.test(x)) ? t : DEF_TRAINS; };
+// seat order within a day: every train has a Driver and a VIP; with N trains: N Drivers first, then N VIPs (in the quiz the VIPs are decided at the end)
+const ordFor = n => [...Array.from({ length: n }, (_, i) => ['d', i]), ...Array.from({ length: n }, (_, i) => ['v', i])];
 const GAMES = ['quiz', 'dig', 'crates', 'wheel'];
 // timings editable from the leader panel (db.config.gcfg.<game>.p).
-// Round count (7 days) and seats (28 tickets) are tied to the 14 train slots, so they are not editable.
+// Round count is 7 (days); seats are 14 per train-per-day pair: 7 days x trains x (Driver + VIP).
 const PDEF = { quiz: { secs: 10, pause: 5 }, dig: { cd: 3, win: 3, pause: 5 } };
 const PLIM = { secs: [5, 30], cd: [1, 10], win: [2, 10], pause: [3, 15] };
 const gcfg = g => (db.config.gcfg && db.config.gcfg[g]) || {};
@@ -104,7 +106,7 @@ function startInfo() {
 app.get('/api/state', (req, res) => {
   const me = playerOf(req), ng = nextGame(), keys = Object.keys(db.weeks).sort().reverse();
   res.json({
-    now: Date.now(), next: ng, game: db.config.game, start: startInfo(), trains: TRAINS,
+    now: Date.now(), next: ng, game: db.config.game, start: startInfo(), trains: trainList(),
     players: db.players.filter(p => p.active).sort((a, b) => a.name.localeCompare(b.name)).map(pub),
     me: pub(me), isAdmin: !!(me && me.admin), myCrate: me ? (db.crates[ng.key] || {})[me.id] ?? null : null,
     crateCount: db.players.filter(p => p.active).length,
@@ -113,7 +115,7 @@ app.get('/api/state', (req, res) => {
     live: live ? liveSummary() : null
   });
 });
-function weekOut(k) { const w = db.weeks[k]; return { key: k, game: w.game, slots: w.slots.map(s => ({ d: pub(byId(s.d)) || (s.dn ? { name: s.dn } : null), v: pub(byId(s.v)) || (s.vn ? { name: s.vn } : null) })), crates: w.crateOf || null }; }
+function weekOut(k) { const w = db.weeks[k]; return { key: k, game: w.game, trains: w.trains || DEF_TRAINS, slots: w.slots.map(s => ({ d: pub(byId(s.d)) || (s.dn ? { name: s.dn } : null), v: pub(byId(s.v)) || (s.vn ? { name: s.vn } : null) })), crates: w.crateOf || null }; }
 
 app.post('/api/login', (req, res) => {
   const p = byId(String(req.body.id || ''));
@@ -193,6 +195,11 @@ app.post('/api/admin/avatar/:id', needAdmin, express.raw({ type: ['image/jpeg', 
 app.post('/api/admin/config', needAdmin, (req, res) => {
   if (req.body.game === null || req.body.game === 'none') db.config.game = null; // no game activated
   else if (GAMES.includes(req.body.game)) db.config.game = req.body.game;
+  if (Array.isArray(req.body.trains)) {
+    const tr = req.body.trains.map(x => String(x).trim());
+    if (tr.length < 1 || tr.length > MAX_TRAINS || !tr.every(x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x))) return res.status(400).json({ error: 'trains' });
+    db.config.trains = tr;
+  }
   if (req.body.gcfg && typeof req.body.gcfg === 'object') {
     const out = db.config.gcfg = db.config.gcfg || {};
     for (const g of GAMES) {
@@ -232,7 +239,7 @@ app.post('/api/admin/schedule', needAdmin, (req, res) => {
 });
 app.delete('/api/admin/schedule/:id', needAdmin, (req, res) => { db.schedule = (db.schedule || []).filter(x => x.id !== req.params.id); save(); broadcast({ type: 'refresh' }); res.json({ schedule: db.schedule }); });
 app.post('/api/admin/stop', needAdmin, (req, res) => { if (live) { live.abort = true; live = null; broadcast({ type: 'stopped' }); broadcast({ type: 'refresh' }); } res.json({ ok: true }); });
-app.get('/api/admin/weeks', needAdmin, (req, res) => res.json({ trains: TRAINS, weeks: Object.keys(db.weeks).sort().reverse().map(k => ({ ...weekOut(k), at: db.weeks[k].at })) }));
+app.get('/api/admin/weeks', needAdmin, (req, res) => res.json({ weeks: Object.keys(db.weeks).sort().reverse().map(k => ({ ...weekOut(k), at: db.weeks[k].at })) }));
 app.delete('/api/admin/weeks/:key', needAdmin, (req, res) => { delete db.weeks[req.params.key]; save(); broadcast({ type: 'refresh' }); res.json({ ok: true }); });
 
 /* ---------- realtime ---------- */
@@ -258,16 +265,16 @@ setInterval(() => { for (const c of clients) if (c.readyState === 1) c.ping(); }
 /* ---------- game engine ---------- */
 let live = null;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-function liveSummary() { return { game: live.game, key: live.key, test: live.test, round: live.round, slots: live.slots.map(s => ({ d: pub(byId(s.d)), v: pub(byId(s.v)) })) }; }
-function emptySlots() { return Array.from({ length: 14 }, () => ({ d: null, v: null })); }
+function liveSummary() { return { game: live.game, key: live.key, test: live.test, trains: live.trains, round: live.round, slots: live.slots.map(s => ({ d: pub(byId(s.d)), v: pub(byId(s.v)) })) }; }
+function emptySlots(n) { return Array.from({ length: 7 * n }, () => ({ d: null, v: null })); }
 function setCurrent(o) { live.current = o; broadcast(o); }
-function assignDay(day, ids) { ORD.forEach(([r, tr], k) => { live.slots[day * 2 + tr][r] = ids[k] || null; }); }
-function seatName(k) { return ORD[k]; }
+function assignDay(day, ids) { const n = live.trains.length; ordFor(n).forEach(([r, tr], k) => { live.slots[day * n + tr][r] = ids[k] || null; }); }
+function seatName(k) { return ordFor(live.trains.length)[k]; }
 const winners = () => new Set(live.slots.flatMap(s => [s.d, s.v]).filter(Boolean));
 
 async function runGame(game, key, test, fakes = true, pick = false) {
   if (!test && db.config.game === game) { db.config.game = null; save(); } // the chosen game is consumed once launched
-  const L0 = live = { game, key, test, pick, round: -1, slots: emptySlots(), current: null, onMsg: null, fakes: test && fakes ? makeFakes() : [] };
+  const trains = trainList().slice(), L0 = live = { game, key, test, pick, trains, round: -1, slots: emptySlots(trains.length), current: null, onMsg: null, fakes: test && fakes ? makeFakes() : [] };
   broadcast({ type: 'start', live: liveSummary() });
   try {
     await wait(3000);
@@ -279,7 +286,7 @@ async function runGame(game, key, test, fakes = true, pick = false) {
   } catch (e) { console.error(e); }
   if (live !== L0) return;
   if (!live.abort) {
-    if (!test) { db.weeks[key] = { game, at: Date.now(), slots: live.slots.map(s => ({ d: s.d, v: s.v, dn: byId(s.d)?.name, vn: byId(s.v)?.name })), crateOf: live.crateOf || null }; save(); }
+    if (!test) { db.weeks[key] = { game, at: Date.now(), trains: live.trains, slots: live.slots.map(s => ({ d: s.d, v: s.v, dn: byId(s.d)?.name, vn: byId(s.v)?.name })), crateOf: live.crateOf || null }; save(); }
     broadcast({ type: 'done', live: liveSummary(), crateOf: live.crateOf || null });
   }
   if (live === L0) endLive();
@@ -294,7 +301,7 @@ async function quiz() {
   const L0 = live;
   const qs = shuffle(QB.map((q, i) => ({ q, i }))); // always random, from every question in questions.js
   let qn = 0;
-  const MAXTRY = 8, DRV = 2;
+  const MAXTRY = 8, DRV = live.trains.length, NV = 7 * DRV; // Drivers per day = trains; VIP seats = 7 days x trains
   const stats = new Map(); // pid -> { n: correct answers, t: total ms }: used at the end to rank the VIP seats
   // every day needs 2 Drivers: if fewer than 2 answer correctly, those are saved and a new question is asked for the same day
   for (let r = 0; r < 7 && live === L0 && !L0.abort; r++) {
@@ -328,14 +335,14 @@ async function quiz() {
     }
   }
   if (live !== L0 || L0.abort) return;
-  // VIP seats (14): everybody who is not a Driver, ranked by correct answers and then by average speed, fastest first
+  // VIP seats (7 x trains): everybody who is not a Driver, ranked by correct answers and then by average speed, fastest first
   const taken = winners();
   const ranked = [...stats].filter(([pid]) => !taken.has(pid) && byId(pid)).sort((a, b) => b[1].n - a[1].n || a[1].t / a[1].n - b[1].t / b[1].n);
-  const vip = ranked.slice(0, 14).map(([pid, x]) => ({ pid, n: x.n, ms: Math.round(x.t / x.n) }));
+  const vip = ranked.slice(0, NV).map(([pid, x]) => ({ pid, n: x.n, ms: Math.round(x.t / x.n) }));
   const used = new Set([...taken, ...vip.map(v => v.pid)]);
-  for (const p of shuffle(activePlayers().filter(p => !used.has(p.id)))) { if (vip.length >= 14) break; vip.push({ pid: p.id, n: 0, ms: 0 }); } // not enough correct answers: fill at random
-  vip.forEach((v, k) => { live.slots[Math.floor(k / 2) * 2 + (k % 2)].v = v.pid; });
-  setCurrent({ type: 'vipres', top: vip.map((v, k) => ({ ...pub(byId(v.pid)), n: v.n, ms: v.ms, day: Math.floor(k / 2), seat: ['v', k % 2] })), live: liveSummary() });
+  for (const p of shuffle(activePlayers().filter(p => !used.has(p.id)))) { if (vip.length >= NV) break; vip.push({ pid: p.id, n: 0, ms: 0 }); } // not enough correct answers: fill at random
+  vip.forEach((v, k) => { live.slots[Math.floor(k / DRV) * DRV + (k % DRV)].v = v.pid; });
+  setCurrent({ type: 'vipres', top: vip.map((v, k) => ({ ...pub(byId(v.pid)), n: v.n, ms: v.ms, day: Math.floor(k / DRV), seat: ['v', k % DRV] })), live: liveSummary() });
   await wait(gparam('quiz', 'pause') * 1000 + 6000);
 }
 
@@ -362,12 +369,12 @@ async function dig() {
     for (const fk of live.fakes || []) if (!won.has(fk.id)) taps.set(fk.id, Math.random() < .1 ? { early: true } : { ms: Math.round(150 + Math.random() * (WIN - 250)) });
     const ok = [...taps].filter(([pid, x]) => !x.early && !won.has(pid)).sort((a, b) => a[1].ms - b[1].ms);
     assignDay(r, ok.map(x => x[0]));
-    setCurrent({ type: 'digres', r, top: ok.slice(0, 8).map(([pid, x], i) => ({ ...pub(byId(pid)), ms: x.ms, seat: i < 4 ? seatName(i) : null })), live: liveSummary() });
+    setCurrent({ type: 'digres', r, top: ok.slice(0, Math.max(8, 2 * live.trains.length + 4)).map(([pid, x], i) => ({ ...pub(byId(pid)), ms: x.ms, seat: i < 2 * live.trains.length ? seatName(i) : null })), live: liveSummary() });
     await wait(gparam('dig', 'pause') * 1000);
   }
 }
 
-function ticketSlot(k) { return { r: k < 14 ? 'd' : 'v', slot: k % 14 }; }
+function ticketSlot(k) { const h = 7 * live.trains.length; return { r: k < h ? 'd' : 'v', slot: k % h }; }
 async function crates() {
   const L0 = live;
   let picks;
@@ -382,7 +389,7 @@ async function crates() {
     picks = Object.entries(live.pickMap).filter(([pid]) => byId(pid));
   } else picks = Object.entries(db.crates[live.key] || {}).filter(([pid]) => byId(pid)); // [pid, crateNo]
   if (live.test) { const used = new Set(picks.map(x => x[1])), free = shuffle(Array.from({ length: FAKE_N }, (_, i) => i + 1).filter(i => !used.has(i))); for (const fk of live.fakes) { const n = free.pop(); if (n != null) picks.push([fk.id, n]); } }
-  const lucky = shuffle(picks).slice(0, 28), crateOf = {};
+  const lucky = shuffle(picks).slice(0, 14 * live.trains.length), crateOf = {};
   lucky.forEach(([pid, n], k) => { const t = ticketSlot(k); live.slots[t.slot][t.r] = pid; crateOf[n] = t; });
   live.crateOf = crateOf; live.round = 0;
   setCurrent({ type: 'crateres', crateOf, picks: Object.fromEntries(picks.map(([pid, n]) => [n, pub(byId(pid))])), live: liveSummary() });
@@ -394,7 +401,7 @@ async function drawRun(n, onlineOnly) {
   const on = new Set([...clients].filter(c => c.readyState === 1 && c.pid).map(c => c.pid));
   const pool = db.players.filter(p => p.active && (!onlineOnly || on.has(p.id)));
   const picks = shuffle(pool).slice(0, n);
-  const L0 = live = { game: 'draw', key: 'draw', test: false, round: -1, slots: emptySlots(), current: null, onMsg: null };
+  const L0 = live = { game: 'draw', key: 'draw', test: false, trains: trainList().slice(), round: -1, slots: emptySlots(trainList().length), current: null, onMsg: null };
   broadcast({ type: 'start', live: liveSummary() });
   try {
     await wait(3000);
@@ -416,7 +423,7 @@ app.post('/api/admin/draw', needAdmin, (req, res) => {
 });
 
 async function wheel() {
-  const pool = activePlayers(), pick = shuffle(pool).slice(0, 28);
+  const pool = activePlayers(), pick = shuffle(pool).slice(0, 14 * live.trains.length);
   pick.forEach((p, k) => { const t = ticketSlot(k); live.slots[t.slot][t.r] = p.id; });
   live.round = 0;
   setCurrent({ type: 'wheel', pool: pool.map(pub), picks: pick.map((p, k) => ({ id: p.id, ...ticketSlot(k) })), live: liveSummary() });

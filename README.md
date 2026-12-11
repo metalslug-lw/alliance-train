@@ -1,6 +1,6 @@
 # Alliance Train
 
-A small web app for a *Last War: Survival* alliance. Every week it assigns **28 train seats** (7 days × 2 trains × Driver and VIP) to the players with a short live mini-game, so the draw is fair and everybody can watch it happen.
+A small web app for a *Last War: Survival* alliance. Every week it assigns the **train seats**: 7 days × N trains × Driver and VIP (N is 1 or 2, default 2, so 28 seats) to the players with a short live mini-game, so the draw is fair and everybody can watch it happen.
 
 - Players sign up with a name and a 4-digit PIN and play from their phone.
 - The leader starts or schedules a game from an admin panel.
@@ -11,17 +11,17 @@ A small web app for a *Last War: Survival* alliance. Every week it assigns **28 
 
 *Last War* runs on a single **server time of UTC−2, with no daylight saving**. The app uses it everywhere:
 
-- Trains leave at **12:00** and **17:00** server time.
+- The leader chooses how many trains run per day (1 or 2) and at what time. The default is two trains, at **12:00** and **17:00** server time. Saved weeks keep the trains they were played with.
 - Games are scheduled and shown in server time. The home page countdown and the admin scheduler both have a switch to show/enter times in your own timezone instead.
 
 ## Games
 
 | Game | How it works |
 |---|---|
-| **Quiz Rush** | 7 questions, one per day of the week. Each day the 2 fastest players with the right answer win the Driver seats (12:00 and 17:00). If fewer than 2 get it right, a new question is asked for the same day (up to 8 per day, then the remaining seats are filled at random). At the end the 14 VIP seats go to everyone who is not a Driver, ranked by number of correct answers and then by average speed, fastest first; if there are not enough, the rest are filled at random. |
-| **Dig Site** | 7 rounds. After a countdown the gift appears: the 4 fastest taps win. Tapping during the dig puts you out for that round. |
-| **Supply Crates** | Each player picks a numbered crate. When the game runs, 28 crates hide a seat (14 Driver, 14 VIP) and each player scratches their own. |
-| **Wheel** | Automatic draw of 28 players. Nobody has to do anything. |
+| **Quiz Rush** | 7 questions, one per day of the week. Each day the N fastest players with the right answer (N = trains per day) win the Driver seats. If fewer than N get it right, a new question is asked for the same day (up to 8 per day, then the remaining seats are filled at random). At the end the 7 × N VIP seats go to everyone who is not a Driver, ranked by number of correct answers and then by average speed, fastest first; if there are not enough, the rest are filled at random. |
+| **Dig Site** | 7 rounds. After a countdown the gift appears: the 2 × N fastest taps win (4 with two trains). Tapping during the dig puts you out for that round. |
+| **Supply Crates** | Each player picks a numbered crate. When the game runs, 14 × N crates hide a seat (half Driver, half VIP) and each player scratches their own. |
+| **Wheel** | Automatic draw of 14 × N players. Nobody has to do anything. |
 | **Random draw** | Admin-only extra: picks N random players (optionally only those online) with the wheel. Not tied to the train seats, nothing is saved. |
 
 Common rules:
@@ -38,6 +38,7 @@ Common rules:
 - **Random draw** of N players.
 - **Results**: drop-down with every saved week and its seats; saved results can be deleted.
 - **Players**: add, rename, delete, change avatar, make admin, and generate a new PIN. PINs are never displayed; a new one is shown once, at the moment it is created.
+- **Trains**: how many trains per day (1 or 2) and their times.
 - Quiz and Dig Site timings can be adjusted.
 
 Log in with the `ADMIN_PASSWORD`, or with any player flagged as admin.

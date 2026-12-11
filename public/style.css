@@ -120,3 +120,9 @@ input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 tr.onl{background:rgba(60,200,100,.12)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3cc864;box-shadow:0 0 6px #3cc864;margin:0 4px 0 6px;vertical-align:middle}
 .gi:has(img){background:none}.gi img{width:56px;height:56px}.g img{border-radius:10px}
+
+.prow{padding:10px 8px;border-bottom:1px solid var(--ln)}.prow.off{opacity:.55}
+.prow.onl{background:rgba(60,200,100,.12)}
+.pn{display:flex;align-items:center;gap:8px}.pn input[data-act=name]{flex:1;min-width:0}
+.pn .av,.pn .av0{margin-right:0}.star{color:var(--y);font-size:18px;flex:none}.pn .dot{margin:0;flex:none}
+.pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pb button{flex:1 1 auto}

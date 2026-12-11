@@ -38,9 +38,13 @@ label.f{display:flex;gap:8px;align-items:center;min-height:44px}
       <p class="mu" style="margin:4px 0 8px">"Avvia ora" parte subito e <b>salva il risultato</b> per la prossima settimana. Oppure scegli data e ora (di default in server time, UTC−2, cioè l’ora di Last War; con il pulsante puoi usare il tuo fuso): parte da solo, anche se nessuno è collegato. Ideale per Ruota e Supply Crates. Se programmi un gioco, gli utenti vedono il conto alla rovescia fino a quell’ora; se lo scegli soltanto, vedono il gioco senza orario.</p>
       <div id="runBox"></div><div id="schedList"></div></div>
     <div class="card" style="margin-top:12px"><b>Estrazione casuale</b>
-      <p class="mu" style="margin:4px 0 8px">Sorteggia giocatori a caso con la ruota. Non c’entra con i 28 posti del treno e non salva nulla.</p>
+      <p class="mu" style="margin:4px 0 8px">Sorteggia giocatori a caso con la ruota. Non c’entra con i posti del treno e non salva nulla.</p>
       <div class="row" style="align-items:center"><label>Quanti? <input type="number" id="drawN" min="1" max="100" value="3" style="width:80px"></label>
       <label style="flex:2"><input type="checkbox" id="drawOn"> solo giocatori online</label><button id="drawGo">Estrai</button></div></div>
+    <div class="card" style="margin-top:12px"><b>Treni</b>
+      <p class="mu" style="margin:4px 0 8px">Quanti treni al giorno (1–2) e a che ora partono (server time). Ogni treno ha un Driver e un VIP: con N treni i posti sono 7 × N × 2. Vale per i giochi che parti da ora in poi; le settimane già salvate restano come sono.</p>
+      <div class="row" style="align-items:center"><label>Quanti? <select id="trN"><option>1</option><option>2</option></select></label><span id="trTimes" class="row" style="flex:3"></span><button id="trSave" class="gh">Salva treni</button></div>
+      <p class="mu" id="trInfo"></p></div>
     <details style="margin-top:12px"><summary><b>Tempi di Quiz e Dig Site</b></summary><div id="edit"></div></details>
     <div class="foot" style="position:static"><label class="mu" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="testFake" checked> usa giocatori finti (fino a 100)</label><button id="testBtn" class="gh">Prova adesso (non salva)</button><button id="stopBtn" class="gh">Ferma gioco in corso</button></div>
     <p class="mu">"Prova adesso" fa partire il gioco scelto per tutti quelli collegati, con l'etichetta PROVA. Utile per spiegare il gioco all'alleanza.</p>
@@ -58,7 +62,7 @@ label.f{display:flex;gap:8px;align-items:center;min-height:44px}
     <div class="row" style="margin-top:10px"><input id="filter" placeholder="Cerca…"></div>
     <p class="mu">Ogni giocatore entra con il proprio nome e il PIN. Mandalo in privato in gioco. I PIN sono nascosti: "Nuovo PIN" ne crea uno nuovo (lo vedi una sola volta) e disconnette chi usa quello vecchio.</p>
     <div id="pinMsg" hidden style="margin:10px 0;padding:12px;border:2px solid var(--y);border-radius:12px;text-align:center"></div>
-    <div class="scroll"><table><thead><tr><th></th><th>Nome</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="rows"></div>
   </div>
 </div>
 </div>

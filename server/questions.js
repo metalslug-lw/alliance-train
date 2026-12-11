@@ -28,8 +28,6 @@ const QS = [
   ['lw', { en: 'How many members can a Last War alliance have at most?', it: 'Quanti membri può avere al massimo un’alleanza di Last War?' }, [['50', '50'], ['80', '80'], ['100', '100'], ['150', '150']], 2],
   ['lw', { en: 'Which alliance rank is the leader?', it: 'Quale grado ha il capo dell’alleanza?' }, [['R3', 'R3'], ['R4', 'R4'], ['R5', 'R5'], ['R6', 'R6']], 2],
   ['lw', { en: 'In Last War, what does “VS” refer to?', it: 'In Last War, a cosa si riferisce “VS”?' }, [['Alliance Duel', 'Duello tra alleanze'], ['Very Strong', 'Very Strong'], ['Victory Shield', 'Scudo vittoria'], ['Vehicle Speed', 'Velocità veicoli']], 0],
-  ['lw', { en: 'How many trains does our alliance run per day?', it: 'Quanti treni fa la nostra alleanza al giorno?' }, [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], 1],
-  ['lw', { en: 'At what time (server time) is the second train?', it: 'A che ora (server time) parte il secondo treno?' }, [['12:00', '12:00'], ['15:00', '15:00'], ['17:00', '17:00'], ['20:00', '20:00']], 2],
   ['lw', { en: 'What is the name of our alliance tag?', it: 'Qual è la sigla della nostra alleanza?' }, [['IVX', 'IVX'], ['XVI', 'XVI'], ['VIX', 'VIX'], ['IXV', 'IXV']], 0],
   ['lw', { en: 'How many attack waves are there in the Zombie Siege event?', it: 'Quante ondate di attacco ci sono nell’evento Assedio Zombi?' }, [['10', '10'], ['15', '15'], ['20', '20'], ['30', '30']], 2],
   ['lw', { en: 'How long does the General’s Trial event last?', it: 'Quanto dura l’evento Prova del Generale?' }, [['10 minutes', '10 minuti'], ['30 minutes', '30 minuti'], ['1 hour', '1 ora'], ['4 days', '4 giorni']], 1],

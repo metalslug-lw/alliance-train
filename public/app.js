@@ -6,30 +6,31 @@ const DAYS = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], it: ['Lun'
 const MO = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], it: ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'] };
 const T = {
   en: { sub: 'Weekly train draw', online: '{n} online', who: 'Who are you?', enter: 'Enter', pinHelp: 'Use the 4-digit PIN you chose when you signed up.', toReg: 'New here? Sign up', toLogin: 'I already have an account', regTitle: 'Sign up', regName: 'Your in-game name', regPin: 'Choose a PIN', regGo: 'Sign up', regHelp: 'Pick a 4-digit PIN and remember it: you need it to log in on other devices.', rgName: 'Enter a name (2–24 characters).', rgPin: 'The PIN must be 4 digits.', rgTaken: 'That name is already taken.', rgRate: 'Too many sign-ups, try again later.', badPin: 'Wrong name or PIN.', logout: 'Log out', playingAs: 'Playing as {n}',
-    rulesLbl: 'Rules:', vipTitle: 'VIP seats · ranked by correct answers and speed', howTitle: 'How the games work', howQuiz: 'Answer 7 questions, one per day of the week. Each day the 2 fastest players with the right answer win the Driver seats. If fewer than 2 get it right, a new question is asked for that day. At the end the 14 VIP seats go to everyone who is not a Driver, ranked by correct answers and then by speed, fastest first.', howDig: 'Starting automatically: a dig begins on its own. Wait until the digging ends, then tap the gift as fast as you can. Tap too early and you are out for that round. 7 rounds, the 4 fastest of each win.', howCrates: 'Before the game, pick one numbered crate (one per player). When the game starts 28 crates are drawn: they hide a ticket, 14 Driver and 14 VIP. Scratch yours to see if you won.', howWheel: 'Nothing to do: the wheel draws 28 players at random from everyone registered. Just be signed up and watch.', howSeats: 'Seats: 7 days × 2 trains (12:00 and 17:00 server time) × Driver and VIP = 28 places. Whoever already has a seat cannot win another one.',
-    noGame: 'No game available', tbd: 'Start time to be announced by the leaders', thisSunday: 'Next game', days: 'days', hrs: 'hrs', min: 'min', sec: 'sec', when: 'Sunday {d} · trains at 12:00 and 17:00 server time', lobby: 'Lobby open: stay on this page, the game starts by itself!',
-    quiz: 'Quiz Rush', quizD: '7 questions · the 2 fastest each day are Drivers, VIPs are ranked by speed at the end', dig: 'Dig Site', digD: 'Tap the gift first · 7 rounds, top 4 win', crates: 'Supply Crates', cratesD: 'Pick a crate before the game · 28 hide a ticket', wheel: 'Lucky Wheel', draw: 'Random draw', drawWin: 'Drawn', wheelD: 'Automatic draw of 28 players',
-    crateTitle: 'Supply Crates', crateRule: 'Pick one crate before the game starts. 28 crates hide a ticket: 14 Driver, 14 VIP.', loginToPick: 'Log in to pick your crate.', youPicked: 'Your crate: #{n}. It opens when the game starts.', pickConfirm: 'Crate #{n} taken!', crateTaken: 'Someone just took that crate.',
+    rulesLbl: 'Rules:', vipTitle: 'VIP seats · ranked by correct answers and speed', howTitle: 'How the games work', howQuiz: 'Answer 7 questions, one per day of the week. Each day the {drv} fastest players with the right answer win the Driver seats. If fewer than {drv} get it right, a new question is asked for that day. At the end the {vip} VIP seats go to everyone who is not a Driver, ranked by correct answers and then by speed, fastest first.', howDig: 'Starting automatically: a dig begins on its own. Wait until the digging ends, then tap the gift as fast as you can. Tap too early and you are out for that round. 7 rounds, the {win} fastest of each win.', howCrates: 'Before the game, pick one numbered crate (one per player). When the game starts {seats} crates are drawn: they hide a ticket, {half} Driver and {half} VIP. Scratch yours to see if you won.', howWheel: 'Nothing to do: the wheel draws {seats} players at random from everyone registered. Just be signed up and watch.', howSeats: 'Seats: 7 days × {nt} train(s) a day ({times} server time) × Driver and VIP = {seats} places. Whoever already has a seat cannot win another one.',
+    noGame: 'No game available', tbd: 'Start time to be announced by the leaders', thisSunday: 'Next game', days: 'days', hrs: 'hrs', min: 'min', sec: 'sec', when: 'Sunday {d} · trains at {times} server time', lobby: 'Lobby open: stay on this page, the game starts by itself!',
+    quiz: 'Quiz Rush', quizD: '7 questions · the {drv} fastest each day are Drivers, VIPs are ranked by speed at the end', dig: 'Dig Site', digD: 'Tap the gift first · 7 rounds, top {win} win', crates: 'Supply Crates', cratesD: 'Pick a crate before the game · {seats} hide a ticket', wheel: 'Lucky Wheel', draw: 'Random draw', drawWin: 'Drawn', wheelD: 'Automatic draw of {seats} players',
+    crateTitle: 'Supply Crates', crateRule: 'Pick one crate before the game starts. {seats} crates hide a ticket: {half} Driver, {half} VIP.', loginToPick: 'Log in to pick your crate.', youPicked: 'Your crate: #{n}. It opens when the game starts.', pickConfirm: 'Crate #{n} taken!', crateTaken: 'Someone just took that crate.',
     shifts: 'Train shifts', copy: 'Copy for chat', copied: 'Copied!', history: 'Previous weeks', noRes: 'Shifts appear here after the draw.', resSub: '{g} · {d}', driver: 'Driver', vip: 'VIP', none: '—', test: 'TEST · not saved',
     qInfo: 'Question {n} of 7 · {d} trains', cat: { gk: 'General knowledge', lw: 'Last War', hero: 'Heroes' }, answered: 'Answer sent · {s} s', noAns: 'Time up!', wrong: 'Wrong answer', seat: 'You win: {s}!', notTop: 'Not in the top 4 this time.', already: 'You already have a seat: watch the others.', spectate: 'Log in to play.', live: 'First correct answers', answers: '{n} answers',
     ffRule: 'When the dig ends the gift appears: tap it. Tapping while digging = out for this round.', ffReady: 'Round {n} · {d} · {o} found a Dig Site…', ffDig: 'Digging… {s}', desp: 'Despawns in {t}', ffGo: 'TAP!', ffEarly: 'Too early! Out for this round.', ffTimes: 'Reaction times', ffSent: 'Sent · {s} s', site: '[IVX] {o}’s Dig Site', congr: 'Congratulations!', taken: 'Already taken', oneRew: 'One reward per player', yourSeat: 'Your seat',
     scratchHint: 'Scratch with your finger', noLuck: 'Empty crate. Better luck next week!', noCrate: 'You did not pick a crate this week.', spinning: 'Drawing {r} for {d}…', done: 'Game over! Here are the trains.', starting: 'Starting…' },
   it: { sub: 'Estrazione settimanale del treno', online: '{n} online', who: 'Chi sei?', enter: 'Entra', pinHelp: 'Usa il PIN di 4 cifre che hai scelto all’iscrizione.', toReg: 'Sei nuovo? Iscriviti', toLogin: 'Ho già un account', regTitle: 'Iscriviti', regName: 'Il tuo nome in gioco', regPin: 'Scegli un PIN', regGo: 'Iscriviti', regHelp: 'Scegli un PIN di 4 cifre e ricordalo: ti serve per entrare da altri dispositivi.', rgName: 'Scrivi un nome (2–24 caratteri).', rgPin: 'Il PIN deve avere 4 cifre.', rgTaken: 'Questo nome è già preso.', rgRate: 'Troppe iscrizioni, riprova più tardi.', badPin: 'Nome o PIN sbagliato.', logout: 'Esci', playingAs: 'Giochi come {n}',
-    rulesLbl: 'Regole:', vipTitle: 'Posti VIP · in base a risposte giuste e velocità', howTitle: 'Come funzionano i giochi', howQuiz: 'Rispondi a 7 domande, una per ogni giorno della settimana. Ogni giorno i 2 giocatori più veloci con la risposta giusta vincono i posti Driver. Se meno di 2 rispondono bene, per quel giorno viene fatta una nuova domanda. Alla fine i 14 posti VIP vanno a chi non è Driver, in base alle risposte giuste e poi alla velocità, partendo dal più veloce.', howDig: 'Parte in automatico uno scavo. Aspetta che finisca, poi tocca il regalo il più in fretta possibile. Se tocchi troppo presto sei fuori da quel giro. 7 giri, vincono i 4 più veloci di ognuno.', howCrates: 'Prima del gioco scegli una cassa numerata (una a testa). All’inizio del gioco ne vengono estratte 28: nascondono un biglietto, 14 Driver e 14 VIP. Gratta la tua per vedere se hai vinto.', howWheel: 'Non devi fare niente: la ruota estrae a caso 28 giocatori tra tutti gli iscritti. Basta essere registrati e guardare.', howSeats: 'I posti sono 7 giorni × 2 treni (12:00 e 17:00 server time) × Driver e VIP = 28. Chi ha già un posto non può vincerne un altro.',
-    noGame: 'Nessun gioco disponibile', tbd: 'Orario di inizio da comunicare dai leader', thisSunday: 'Prossimo gioco', days: 'giorni', hrs: 'ore', min: 'min', sec: 'sec', when: 'Domenica {d} · treni alle 12:00 e alle 17:00 (server time)', lobby: 'Lobby aperta: resta su questa pagina, il gioco parte da solo!',
-    quiz: 'Quiz Rush', quizD: '7 domande · i 2 più veloci di ogni giorno sono Driver, i VIP si decidono alla fine per velocità', dig: 'Dig Site', digD: 'Tocca il regalo per primo · 7 giri, vincono i primi 4', crates: 'Supply Crates', cratesD: 'Scegli una cassa prima del gioco · 28 nascondono un biglietto', wheel: 'Ruota della fortuna', draw: 'Estrazione casuale', drawWin: 'Estratti', wheelD: 'Estrazione automatica di 28 giocatori',
-    crateTitle: 'Supply Crates', crateRule: 'Scegli una cassa prima dell’inizio del gioco. 28 casse nascondono un biglietto: 14 Driver, 14 VIP.', loginToPick: 'Entra per scegliere la tua cassa.', youPicked: 'La tua cassa: n. {n}. Si apre all’inizio del gioco.', pickConfirm: 'Cassa n. {n} presa!', crateTaken: 'Qualcuno ha appena preso quella cassa.',
+    rulesLbl: 'Regole:', vipTitle: 'Posti VIP · in base a risposte giuste e velocità', howTitle: 'Come funzionano i giochi', howQuiz: 'Rispondi a 7 domande, una per ogni giorno della settimana. Ogni giorno i {drv} giocatori più veloci con la risposta giusta vincono i posti Driver. Se meno di {drv} rispondono bene, per quel giorno viene fatta una nuova domanda. Alla fine i {vip} posti VIP vanno a chi non è Driver, in base alle risposte giuste e poi alla velocità, partendo dal più veloce.', howDig: 'Parte in automatico uno scavo. Aspetta che finisca, poi tocca il regalo il più in fretta possibile. Se tocchi troppo presto sei fuori da quel giro. 7 giri, vincono i {win} più veloci di ognuno.', howCrates: 'Prima del gioco scegli una cassa numerata (una a testa). All’inizio del gioco ne vengono estratte {seats}: nascondono un biglietto, {half} Driver e {half} VIP. Gratta la tua per vedere se hai vinto.', howWheel: 'Non devi fare niente: la ruota estrae a caso {seats} giocatori tra tutti gli iscritti. Basta essere registrati e guardare.', howSeats: 'I posti sono 7 giorni × {nt} treno/i al giorno ({times} server time) × Driver e VIP = {seats}. Chi ha già un posto non può vincerne un altro.',
+    noGame: 'Nessun gioco disponibile', tbd: 'Orario di inizio da comunicare dai leader', thisSunday: 'Prossimo gioco', days: 'giorni', hrs: 'ore', min: 'min', sec: 'sec', when: 'Domenica {d} · treni alle {times} (server time)', lobby: 'Lobby aperta: resta su questa pagina, il gioco parte da solo!',
+    quiz: 'Quiz Rush', quizD: '7 domande · i {drv} più veloci di ogni giorno sono Driver, i VIP si decidono alla fine per velocità', dig: 'Dig Site', digD: 'Tocca il regalo per primo · 7 giri, vincono i primi {win}', crates: 'Supply Crates', cratesD: 'Scegli una cassa prima del gioco · {seats} nascondono un biglietto', wheel: 'Ruota della fortuna', draw: 'Estrazione casuale', drawWin: 'Estratti', wheelD: 'Estrazione automatica di {seats} giocatori',
+    crateTitle: 'Supply Crates', crateRule: 'Scegli una cassa prima dell’inizio del gioco. {seats} casse nascondono un biglietto: {half} Driver, {half} VIP.', loginToPick: 'Entra per scegliere la tua cassa.', youPicked: 'La tua cassa: n. {n}. Si apre all’inizio del gioco.', pickConfirm: 'Cassa n. {n} presa!', crateTaken: 'Qualcuno ha appena preso quella cassa.',
     shifts: 'Turni del treno', copy: 'Copia per la chat', copied: 'Copiato!', history: 'Settimane precedenti', noRes: 'I turni compaiono qui dopo l’estrazione.', resSub: '{g} · {d}', driver: 'Driver', vip: 'VIP', none: '—', test: 'PROVA · non salvata',
     qInfo: 'Domanda {n} di 7 · treni di {d}', cat: { gk: 'Cultura generale', lw: 'Last War', hero: 'Eroi' }, answered: 'Risposta inviata · {s} s', noAns: 'Tempo scaduto!', wrong: 'Risposta sbagliata', seat: 'Hai vinto: {s}!', notTop: 'Questa volta non sei tra i primi 4.', already: 'Hai già un posto: guarda gli altri.', spectate: 'Entra per giocare.', live: 'Prime risposte giuste', answers: '{n} risposte',
     ffRule: 'Quando lo scavo finisce appare il regalo: toccalo. Se tocchi durante lo scavo sei fuori per questo giro.', ffReady: 'Giro {n} · {d} · {o} ha trovato un Dig Site…', ffDig: 'Scavo in corso… {s}', desp: 'Scompare tra {t}', ffGo: 'TOCCA!', ffEarly: 'Troppo presto! Fuori per questo giro.', ffTimes: 'Tempi di reazione', ffSent: 'Inviato · {s} s', site: 'Dig Site di [IVX] {o}', congr: 'Congratulazioni!', taken: 'Già preso', oneRew: 'Un premio per giocatore', yourSeat: 'Il tuo posto',
     scratchHint: 'Gratta con il dito', noLuck: 'Cassa vuota. Andrà meglio la prossima settimana!', noCrate: 'Questa settimana non hai scelto una cassa.', spinning: 'Estrazione {r} per {d}…', done: 'Gioco finito! Ecco i treni.', starting: 'Si parte…' }
 };
 let L = 'en';
-const t = (k, o) => { let s = T[L][k] ?? T.en[k] ?? k; if (o) for (const x in o) s = s.replace('{' + x + '}', o[x]); return s; };
+let TR = ['12:00', '17:00']; // trains per day (server time): set from the server settings, or from the game / week being shown
+const P = () => { const n = TR.length; return { nt: n, times: TR.join(' · '), seats: 14 * n, half: 7 * n, drv: n, vip: 7 * n, win: 2 * n }; };
+const t = (k, o) => { let s = T[L][k] ?? T.en[k] ?? k; o = { ...P(), ...(o || {}) }; for (const x in o) s = s.split('{' + x + '}').join(o[x]); return s; };
 const day = i => DAYS[L][i];
-const TR = ['12:00', '17:00'], ORD = [['d', 0], ['d', 1], ['v', 0], ['v', 1]];
 const roleL = r => r === 'd' ? t('driver') : t('vip');
-const slotL = s => day(s >> 1) + ' ' + TR[s & 1];
+const slotL = (s, tr = TR) => day(Math.floor(s / tr.length)) + ' ' + tr[s % tr.length];
 const seatL = (seat, d) => roleL(seat[0]) + ' ' + TR[seat[1]] + (d != null ? ' · ' + day(d) : '');
 const dateL = (key, plus) => { const d = new Date(Date.parse(key + 'T12:00:00Z') + plus * 864e5); return d.getUTCDate() + ' ' + MO[L][d.getUTCMonth()]; };
 const av = p => p && p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av0">${esc((p && p.name || '?').trim()[0] || '?')}</span>`;
@@ -83,11 +84,12 @@ $('logout').onclick = async () => { try { await api('api/logout', { method: 'POS
 
 /* ---------- home ---------- */
 async function loadState() {
-  const t0 = Date.now(); const st = await api('api/state'); S.off = st.now - (t0 + Date.now()) / 2; S.st = st; S.me = st.me;
+  const t0 = Date.now(); const st = await api('api/state'); S.off = st.now - (t0 + Date.now()) / 2; S.st = st; S.me = st.me; if (!S.live && st.trains) TR = st.trains;
   renderLogin(); renderHome();
 }
 function renderHome() {
   const st = S.st; if (!st) return;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); // texts that mention trains / seat counts
   const sg = st.start, none = !sg, tbd = sg && !sg.at;
   document.querySelector('.cdn').hidden = none || tbd; $('gWhen').hidden = none;
   if (none) { $('gName').textContent = t('noGame'); $('gDesc').textContent = ''; }
@@ -108,25 +110,26 @@ function renderHome() {
   // results
   const w = st.weeks[0];
   $('resSub').textContent = w ? t('resSub', { g: t(w.game), d: dateL(w.key, 0) }) : t('noRes');
-  cars($('cars'), w ? w.slots : null, w ? w.key : null);
+  cars($('cars'), w ? w.slots : null, w ? w.key : null, w ? w.trains : TR);
   $('copy').hidden = !w || !st.isAdmin;
   $('histBox').hidden = st.weeks.length < 2;
-  $('hist').innerHTML = st.weeks.slice(1).map(x => `<p><b>${esc(dateL(x.key, 0))} · ${esc(t(x.game))}</b><br>` + x.slots.map((s, i) => `${esc(slotL(i))}: ${s.d ? nm(s.d) : '—'} / ${s.v ? nm(s.v) : '—'}`).join('<br>') + '</p>').join('');
+  $('hist').innerHTML = st.weeks.slice(1).map(x => `<p><b>${esc(dateL(x.key, 0))} · ${esc(t(x.game))}</b><br>` + x.slots.map((s, i) => `${esc(slotL(i, x.trains))}: ${s.d ? nm(s.d) : '—'} / ${s.v ? nm(s.v) : '—'}`).join('<br>') + '</p>').join('');
 }
 $('crates').onclick = async e => {
   const b = e.target.closest('[data-c]'); if (!b || b.disabled) return; const n = +b.dataset.c;
   try { await api('api/crate', { method: 'POST', body: JSON.stringify({ n }) }); $('cMsg').textContent = t('pickConfirm', { n }); await loadState(); }
   catch (err) { $('cMsg').textContent = err.code === 'taken' ? t('crateTaken') : String(err.message); loadState(); }
 };
-function cars(el, slots, key) {
+function cars(el, slots, key, tr = TR) {
   if (!slots) { el.innerHTML = ''; return; }
+  const n = tr.length;
   const who = (p, r) => `<div class="who">${p ? av(p) : ''}<div><small>${r}</small><b class="${p && S.me && p.id === S.me.id ? 'me' : ''}">${p ? nm(p) : t('none')}</b></div></div>`;
-  el.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<div class="car"><div class="day">${day(i)}${key && key !== 'test' ? `<br><span style="font-size:11px">${esc(dateL(key, i + 1))}</span>` : ''}</div><div class="tr">${[0, 1].map(k => `<div class="trr"><span class="tm">${TR[k]}</span>${who(slots[i * 2 + k].d, t('driver'))}${who(slots[i * 2 + k].v, t('vip'))}</div>`).join('')}</div></div>`).join('');
+  el.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<div class="car"><div class="day">${day(i)}${key && key !== 'test' ? `<br><span style="font-size:11px">${esc(dateL(key, i + 1))}</span>` : ''}</div><div class="tr">${tr.map((tm, k) => `<div class="trr"><span class="tm">${tm}</span>${who(slots[i * n + k].d, t('driver'))}${who(slots[i * n + k].v, t('vip'))}</div>`).join('')}</div></div>`).join('');
 }
 $('tzBtn').onclick = () => { localStorage.setItem('at-tz', localStorage.getItem('at-tz') === 'local' ? 'server' : 'local'); renderHome(); };
 $('copy').onclick = async () => {
   const w = S.st.weeks[0]; if (!w) return;
-  const txt = ['ALLIANCE TRAIN · ' + t(w.game) + ' · ' + dateL(w.key, 0)].concat(w.slots.map((s, i) => `${slotL(i)} server time — ${t('driver')}: ${s.d ? s.d.name : '—'} | ${t('vip')}: ${s.v ? s.v.name : '—'}`)).join('\n');
+  const txt = ['ALLIANCE TRAIN · ' + t(w.game) + ' · ' + dateL(w.key, 0)].concat(w.slots.map((s, i) => `${slotL(i, w.trains)} server time — ${t('driver')}: ${s.d ? s.d.name : '—'} | ${t('vip')}: ${s.v ? s.v.name : '—'}`)).join('\n');
   try { await navigator.clipboard.writeText(txt); $('copy').textContent = t('copied'); } catch (e) {}
   setTimeout(() => $('copy').textContent = t('copy'), 1500);
 };
@@ -169,7 +172,7 @@ function onMsg(m) {
 /* ---------- live game ---------- */
 const meIn = live => S.me && !(live.slots || []).some(s => (s.d && s.d.id === S.me.id) || (s.v && s.v.id === S.me.id));
 function startLive(live) {
-  clearT(); S.live = live; S.liveDone = false;
+  clearT(); if (live.trains) TR = live.trains; S.live = live; S.liveDone = false;
   $('v-home').hidden = true; $('v-live').hidden = false; scrollTo(0, 0);
   $('lvTitle').innerHTML = `<img src="logos/${esc(live.game)}.svg" alt="" width="36" height="36" style="vertical-align:middle;margin-right:8px">` + esc(t(live.game)) + (live.test ? ` <span class="tag">${esc(t('test'))}</span>` : '');
   ['quiz', 'dig', 'crates', 'wheel'].forEach(g => $('g-' + g).hidden = g !== (live.game === 'draw' ? 'wheel' : live.game));
@@ -223,7 +226,7 @@ function despLoop(t0){const el=performance.now()-t0;$('fDesp').textContent=t('de
 function digRound(m) {
   if (!S.live) return; clearT(); S.live.round = m.r; steps(m.r);
   const btn = $('fBtn'), ring = $('fRing'), C = 263.9, can = meIn(S.live);
-  btn.className = 'st-wait'; $('fTxt').style.color = ''; $('fNum').textContent = ''; ring.style.strokeDashoffset = C; $('fCnt').textContent = '…/4';
+  btn.className = 'st-wait'; $('fTxt').style.color = ''; $('fNum').textContent = ''; ring.style.strokeDashoffset = C; $('fCnt').textContent = '…/' + P().win;
   $('fLbl').textContent = t('site', { o: m.owner ? m.owner.name : '?' }); $('lvTop').innerHTML = ''; $('fTags').replaceChildren(); $('fDesp').textContent = '';
   $('lvMsg').textContent = !S.me ? t('spectate') : can ? t('ffReady', { n: m.r + 1, d: day(m.r), o: m.owner ? m.owner.name : '?' }) : t('already');
   const tW = performance.now(); let state = 'wait', tGo = 0, sent = false;
@@ -242,7 +245,7 @@ function digRound(m) {
 }
 function digRes(m) {
   if (!S.live) return; clearT(); S.live = { ...S.live, slots: m.live.slots };
-  const btn = $('fBtn'); $('fCnt').textContent = Math.min(4, m.top.length) + '/4';
+  const btn = $('fBtn'); $('fCnt').textContent = Math.min(P().win, m.top.length) + '/' + P().win;
   topList(m.top, t('ffTimes'));
   const mi = S.me ? m.top.findIndex(x => x.id === S.me.id) : -1;
   if (mi >= 0 && m.top[mi].seat) { btn.className = 'st-done'; $('fRib').firstChild.textContent = t('congr'); $('fRibS').textContent = ''; $('fRew').textContent = seatL(m.top[mi].seat); $('fRewS').textContent = t('yourSeat') + ' · ' + day(m.r); $('lvMsg').textContent = t('seat', { s: seatL(m.top[mi].seat, m.r) }); }
@@ -322,7 +325,7 @@ function drawRun(m) {
 }
 
 function doneLive(m) {
-  S.liveDone = true; if (!S.live) startLive(m.live);
+  if (m.live.trains && S.live) TR = m.live.trains; S.liveDone = true; if (!S.live) startLive(m.live);
   if (m.live.game === 'quiz' || m.live.game === 'dig') { later(() => { $('lvMsg').textContent = t('done'); $('lvTop').innerHTML = ''; cars($('lvCars'), m.live.slots, null); }, 4000); }
   later(() => { S.live = null; $('v-live').hidden = true; $('v-home').hidden = false; loadState().catch(() => {}); }, m.live.game === 'wheel' || m.live.game === 'draw' ? 60000 : 45000);
 }

@@ -14,21 +14,36 @@ function render() {
   const c = data.config;
   $('nextTxt').textContent = 'Nessun gioco parte da solo: scegli un gioco, poi avvialo subito o programmalo.';
   $('games').innerHTML = Object.entries(GAMES).map(([k, [n, ds]]) => `<button class="g" data-g="${k}" aria-pressed="${c.game === k}" ><img src="logos/${k}.svg" alt="" width="40" height="40" style="float:left;margin-right:10px"><b>${esc(n)}</b><span>${esc(ds)}</span></button>`).join('') + `<button class="g" data-g="none" aria-pressed="${!c.game}"><b>Nessuno</b><span>Gli utenti vedono «Nessun gioco disponibile»</span></button>`;
-  renderEdit(); renderRun();
+  renderEdit(); renderRun(); renderTrains();
   $('testBtn').disabled = !!data.live || !c.game;
   const f = $('filter').value.trim().toLowerCase();
   const onl = new Set(data.online || []);
   const ps = data.players.filter(p => !f || p.name.toLowerCase().includes(f));
   $('cnt').textContent = data.players.filter(p => p.active).length + ' attivi · ' + data.players.filter(p => onl.has(p.id)).length + ' online';
-  $('rows').innerHTML = ps.map(p => `<tr class="${p.active ? '' : 'off'}${onl.has(p.id) ? ' onl' : ''}" data-id="${esc(p.id)}">
-    <td><label title="Cambia avatar" style="cursor:pointer">${p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av0">${esc(p.name[0] || '?')}</span>`}<input type="file" accept="image/jpeg,image/png,image/webp" data-act="av" hidden></label></td>
-    <td><input value="${esc(p.name)}" data-act="name" aria-label="Nome">${onl.has(p.id) ? ' <span class="dot" title="Online"></span><span class="mu">online</span>' : ''}${p.admin ? ' <span class="mu">★ admin</span>' : ''}</td>
-    <td style="white-space:nowrap"><button class="gh" data-act="pin">Nuovo PIN</button> <button class="gh" data-act="admin">${p.admin ? 'Togli admin' : 'Rendi admin'}</button> <button class="gh" data-act="del">Elimina</button></td></tr>`).join('');
+  $('rows').innerHTML = ps.map(p => `<div class="prow${p.active ? '' : ' off'}${onl.has(p.id) ? ' onl' : ''}" data-id="${esc(p.id)}">
+    <div class="pn"><label title="Cambia avatar" style="cursor:pointer;flex:none">${p.avatar ? `<img class="av" src="${esc(p.avatar)}" alt="">` : `<span class="av0">${esc(p.name[0] || '?')}</span>`}<input type="file" accept="image/jpeg,image/png,image/webp" data-act="av" hidden></label>
+      <input value="${esc(p.name)}" data-act="name" aria-label="Nome">${p.admin ? '<span class="star" title="Amministratore">★</span>' : ''}${onl.has(p.id) ? '<span class="dot" title="Online"></span>' : ''}</div>
+    <div class="pb"><button class="gh" data-act="pin">Nuovo PIN</button><button class="gh" data-act="admin">${p.admin ? 'Togli admin' : 'Rendi admin'}</button><button class="gh" data-act="del">Elimina</button></div></div>`).join('');
 }
 // times: Last War server time is UTC-2 (no DST); the switch shows/enters them in the admin's own timezone instead
 const SRV = 'Etc/GMT+2', MYTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let tzLocal = localStorage.getItem('at-tz') === 'local';
 const tzName = () => tzLocal ? 'il tuo fuso (' + MYTZ + ')' : 'server time (UTC−2)';
+// trains per day: how many and at what time (server time)
+const trList = () => (data.config.trains && data.config.trains.length ? data.config.trains : ['12:00', '17:00']);
+const DEFT = ['12:00', '17:00'];
+function trInputs(n, vals) { $('trTimes').innerHTML = Array.from({ length: n }, (_, i) => `<input type="time" data-tr="${i}" value="${esc(vals[i] || DEFT[i])}" aria-label="Orario treno ${i + 1}" style="width:110px">`).join(''); }
+function renderTrains() {
+  if ($('trTimes').contains(document.activeElement) || document.activeElement === $('trN')) return;
+  const tr = trList(); $('trN').value = String(tr.length); trInputs(tr.length, tr);
+  $('trInfo').textContent = 'Ora: ' + tr.length + ' tren' + (tr.length === 1 ? 'o' : 'i') + ' al giorno (' + tr.join(', ') + ') → ' + 14 * tr.length + ' posti a settimana.';
+}
+$('trN').onchange = () => { const cur = [...$('trTimes').querySelectorAll('input')].map(i => i.value); trInputs(+$('trN').value, cur); };
+$('trSave').onclick = async () => {
+  const tr = [...$('trTimes').querySelectorAll('input')].map(i => i.value);
+  if (tr.some(x => !/^\d{2}:\d{2}$/.test(x))) return alertMsg('Inserisci tutti gli orari.');
+  try { data.config = await api('api/admin/config', { method: 'POST', body: JSON.stringify({ trains: tr }) }); renderTrains(); alertMsg('Treni salvati.'); } catch (e) { alertMsg('Errore nel salvataggio.'); }
+};
 const fmt = ms => new Date(ms).toLocaleString('it-IT', { timeZone: tzLocal ? undefined : SRV, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (tzLocal ? '' : ' ST');
 // "YYYY-MM-DDTHH:MM" typed by the admin (in the chosen zone) -> same format in server time
 function toServerWhen(v) {
@@ -89,7 +104,7 @@ function alertMsg(s) { $('nextTxt').textContent = s; setTimeout(render, 4000); }
 $('add').onclick = async () => { const name = $('newName').value.trim(); if (!name) return; const r = await api('api/admin/players', { method: 'POST', body: JSON.stringify({ name }) }); $('newName').value = ''; await load(); if (r && r.pin) showPin(r.name, r.pin); };
 $('filter').oninput = render;
 $('rows').addEventListener('change', async e => {
-  const tr = e.target.closest('tr'), id = tr && tr.dataset.id; if (!id) return;
+  const tr = e.target.closest('.prow'), id = tr && tr.dataset.id; if (!id) return;
   if (e.target.dataset.act === 'name') { await api('api/admin/players/' + id, { method: 'PATCH', body: JSON.stringify({ name: e.target.value }) }); load(); }
   if (e.target.dataset.act === 'av' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 600e3) return alertMsg('Immagine troppo grande (max 600 KB).');
     await fetch('api/admin/avatar/' + id, { method: 'POST', headers: { 'content-type': f.type, 'x-admin': tok }, body: f }); load(); }
@@ -101,7 +116,7 @@ function showPin(name, pin) {
   pm.scrollIntoView({ block: 'center' });
 }
 $('rows').addEventListener('click', async e => {
-  const b = e.target.closest('button'), tr = e.target.closest('tr'); if (!b || !tr) return; const id = tr.dataset.id, p = data.players.find(x => x.id === id);
+  const b = e.target.closest('button'), tr = e.target.closest('.prow'); if (!b || !tr) return; const id = tr.dataset.id, p = data.players.find(x => x.id === id);
   if (b.dataset.act === 'pin') {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sicuro? (disconnette)'; return; }
     const r = await api('api/admin/players/' + id, { method: 'PATCH', body: JSON.stringify({ newPin: true }) });
@@ -123,14 +138,14 @@ let weeks = [];
 async function loadResults() {
   const r = await api('api/admin/weeks'); weeks = r.weeks; const keep = $('resSel').value;
   $('resSel').innerHTML = '<option value="">Scegli una settimana…</option>' + weeks.map(w => `<option value="${esc(w.key)}">${esc(w.key)} · ${esc(GN[w.game] || w.game)}</option>`).join('');
-  $('resSel').value = weeks.some(w => w.key === keep) ? keep : ''; showResult(r.trains);
+  $('resSel').value = weeks.some(w => w.key === keep) ? keep : ''; showResult();
 }
-function showResult(trains) {
-  trains = trains || ['12:00', '17:00']; const w = weeks.find(x => x.key === $('resSel').value); $('resDel').hidden = !w;
+function showResult() {
+  const w = weeks.find(x => x.key === $('resSel').value); $('resDel').hidden = !w; const trains = w ? (w.trains || ['12:00', '17:00']) : [];
   if (!w) { $('resOut').innerHTML = weeks.length ? '' : '<p class="mu">Nessun risultato salvato.</p>'; return; }
   const nm = x => x ? esc(x.name) : '<span class="mu">—</span>';
   $('resOut').innerHTML = `<p class="mu">${esc(GN[w.game] || w.game)} · giocato il ${esc(fmt(w.at))}</p><div class="scroll"><table><thead><tr><th>Giorno</th><th>Treno (server time)</th><th>Driver</th><th>VIP</th></tr></thead><tbody>` +
-    w.slots.map((s, i) => `<tr><td>${DAYS[Math.floor(i / 2)]}</td><td>${esc(trains[i % 2])}</td><td>${nm(s.d)}</td><td>${nm(s.v)}</td></tr>`).join('') + '</tbody></table></div>';
+    w.slots.map((s, i) => `<tr><td>${DAYS[Math.floor(i / trains.length)]}</td><td>${esc(trains[i % trains.length])}</td><td>${nm(s.d)}</td><td>${nm(s.v)}</td></tr>`).join('') + '</tbody></table></div>';
 }
 $('resSel').onchange = () => showResult();
 $('resDel').onclick = async () => { const k = $('resSel').value; if (!k || !confirm('Eliminare il risultato ' + k + '?')) return; await api('api/admin/weeks/' + encodeURIComponent(k), { method: 'DELETE' }); await loadResults(); };
